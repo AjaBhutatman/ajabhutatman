@@ -1,0 +1,191 @@
+/* Booking form: details, birth place, signs and phone rules kept from the earlier single page.
+   New: service choice, per-service slots from the booking sheet, offline terms, payment hand-off. */
+const $=i=>document.getElementById(i),f=$('f');
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const fail=(id,t)=>{$('err').textContent=t;$(id).focus()};
+const esc=t=>t.replace(/&/g,'&amp;');
+const opts=(l,first)=>(first?'<option value="">'+first+'</option>':'')+l.map(x=>'<option>'+esc(x)+'</option>').join('');
+$('code').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+' (+'+c[1]+')</option>').join('')+'<option value="x">Code not listed</option>';
+const rule=()=>C[$('code').value];
+const setPhone=()=>{const r=rule(),p=$('phone');p.value='';p.maxLength=r?r[3]:16;p.inputMode=r?'numeric':'tel';p.placeholder=r?(r[2]===r[3]?r[2]:r[2]+'-'+r[3])+' digits':'+code and number';
+$('hint').textContent=!r?'Other country: enter + country code and number (8 to 15 digits).':r[0]+': enter '+(r[2]===r[3]?'exactly '+r[2]:r[2]+' to '+r[3])+' digits'+(r[1]===91?', starting with 6, 7, 8 or 9.':', without the leading 0.')};
+$('code').onchange=setPhone;setPhone();
+$('phone').addEventListener('input',e=>{const p=e.target;p.value=rule()?p.value.replace(/\D/g,''):p.value.replace(/[^\d+]/g,'').replace(/(?!^)\+/g,'')});
+const text=(n,h)=>'<input name="'+n+'" required maxlength="60" placeholder="'+h+'">';
+const pick=(n,l)=>'<select name="'+n+'" id="s'+n+'" required>'+opts(l,'Select '+n.toLowerCase())+'</select>';
+const NL='Other (not listed)';
+const norm=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
+const findC=t=>W.find(w=>w[0].some(n=>norm(n)===norm(t)));
+const val=n=>{const e=[...f.querySelectorAll('[name="'+n+'"]')].find(x=>x.value!==NL&&x.value!=='Other city');return e?e.value.trim():''};
+const curC=()=>findC($('country').value===NL?val('Country'):$('country').value);
+const list=(id,l)=>'<datalist id="'+id+'">'+l.map(x=>'<option value="'+x.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">').join('')+'</datalist>';
+const extra=(box,name,label,hint,dl)=>{$(box).innerHTML='<label>'+label+' *'+(dl?text(name,hint).replace('<input','<input list="dl'+box+'" autocomplete="off"')+list('dl'+box,dl):text(name,hint))+'</label>';return $(box).querySelector('input')};
+const cityFor=()=>{$('otherbox').innerHTML='';$('stother').innerHTML='';const st=$('sState'),g=G[$('country').value];
+if(st&&!st.value){$('citybox').innerHTML=pick('City',[]);return}
+if(st&&st.value===NL){const c=curC();extra('stother','State','Type your state or province','Your state',c?c[1]:[]).focus()}
+const l=g&&st&&g[st.value];
+if(!l||!l.length){$('citybox').innerHTML=text('City','Type your city');return}
+$('citybox').innerHTML=pick('City',l.concat('Other city'));
+$('sCity').onchange=()=>{$('otherbox').innerHTML='';if($('sCity').value==='Other city')extra('otherbox','City','Enter your city name','Your city').focus()}};
+const setStates=l=>{$('stbox').innerHTML=l?pick('State',l):text('State','Type your state or province');if(l)$('sState').onchange=cityFor;cityFor()};
+const stateFor=()=>{$('cbox').innerHTML='';const v=$('country').value;
+if(v===NL){const i=extra('cbox','Country','Type your country name','Start typing',W.map(w=>w[0][0]));$('stbox').innerHTML=pick('State',[]);$('sState').onchange=cityFor;cityFor();
+let last;i.oninput=()=>{const c=findC(i.value);if(c===last)return;last=c;if(!c){$('stbox').innerHTML=pick('State',[]);$('sState').onchange=cityFor;cityFor();return}setStates(c[1].length?c[1]:null)};i.focus();return}
+setStates(v?Object.keys(G[v]).concat(NL):[])};
+$('country').innerHTML=opts(C.map(c=>c[0]).concat(NL),'Select country');
+$('country').onchange=stateFor;stateFor();
+$('area').onchange=()=>{$('areabox').innerHTML='';if($('area').value==='Other')extra('areabox','Question area','Tell us your question area','e.g. Education, travel')};
+
+const PN={};Object.keys(PL).forEach(k=>PN[norm(k)]=k);
+const PK=Object.keys(PL);
+const pobFind=t=>{const n=norm(t);if(!n)return null;if(PN[n])return PN[n];const c=PK.filter(k=>norm(k.split(',')[0])===n);return c[0]||null};
+const pobSuggest=()=>{const n=norm($('pob').value);if(!n){$('pobl').innerHTML='';return}const a=PK.filter(k=>norm(k).startsWith(n)),b=PK.filter(k=>!norm(k).startsWith(n)&&norm(k).includes(n));
+$('pobl').innerHTML=a.concat(b).slice(0,8).map(k=>'<div class="sg" data-k="'+esc(k)+'">'+esc(k)+'</div>').join('')};
+$('pob').addEventListener('input',pobSuggest);
+$('pobl').addEventListener('pointerdown',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.preventDefault();$('pob').value=k;$('pobl').innerHTML='';calc()});
+$('pob').addEventListener('blur',()=>setTimeout(()=>{$('pobl').innerHTML='';const k=pobFind($('pob').value);if(k){$('pob').value=k;calc()}},200));
+const AGE={"South Korea":19,"Korea, Republic of":19,"Thailand":20,"New Zealand":20,"Singapore":21,"Bahrain":21,"Kuwait":21,"Algeria":19,"Cameroon":21,"Chad":21,"Egypt":21,"Eswatini":21,"Honduras":21,"Lesotho":21,"Madagascar":21,"Mozambique":21,"Côte d'Ivoire":21,"Samoa":21,"Grenada":21,"Gabon":21,"Namibia":21},AGEN={};
+Object.keys(AGE).forEach(k=>AGEN[norm(k)]=AGE[k]);
+const CA19=['british columbia','new brunswick','newfoundland and labrador','northwest territories','nova scotia','nunavut','yukon'];
+const minAge=()=>{const c=$('country').value===NL?val('Country'):$('country').value,cc=findC(c),names=(cc?cc[0]:[c]).map(norm),st=norm(val('State'));let a=18;
+names.forEach(n=>{if(AGEN[n])a=Math.max(a,AGEN[n]);if(n==='canada'&&CA19.includes(st))a=Math.max(a,19);if((n==='united states'||n==='united states of america')&&(st==='alabama'||st==='nebraska'))a=Math.max(a,19);if((n==='united states'||n==='united states of america')&&st==='mississippi')a=Math.max(a,21)});return a};
+const ageMax=a=>{const d=new Date(),t=new Date(d.getFullYear()-a,d.getMonth(),d.getDate());if(t.getMonth()!==d.getMonth())t.setDate(0);return local(t).slice(0,10)};
+const updateDob=()=>{const a=minAge(),c=$('country').value===NL?val('Country'):$('country').value;$('dob').max=ageMax(a);
+$('dobhint').textContent=c?'You must be at least '+a+' years old to book (age of majority for '+(val('State')&&a>18&&['Canada','United States'].includes(c)?val('State')+', ':'')+c+').':'You must be at least 18 years old to book. The limit may be higher in some countries.'};
+updateDob();
+const SG=[["Aries","Mesha","♈"],["Taurus","Vrishabha","♉"],["Gemini","Mithuna","♊"],["Cancer","Karka","♋"],["Leo","Simha","♌"],["Virgo","Kanya","♍"],["Libra","Tula","♎"],["Scorpio","Vrishchika","♏"],["Sagittarius","Dhanu","♐"],["Capricorn","Makara","♑"],["Aquarius","Kumbha","♒"],["Pisces","Meena","♓"]];
+const A=(()=>{const r=Math.PI/180,m=(a,n)=>((a%n)+n)%n,sn=d=>Math.sin(d*r),cs=d=>Math.cos(d*r);
+const MT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]];
+return{jd:ms=>ms/864e5+2440587.5,
+sun:J=>{const T=(J-2451545)/36525,L0=280.46646+36000.76983*T,M=357.52911+35999.05029*T,C=(1.914602-.004817*T)*sn(M)+.019993*sn(2*M)+.000289*sn(3*M),O=125.04-1934.136*T;return m(L0+C-.00569-.00478*sn(O),360)},
+moon:J=>{const T=(J-2451545)/36525,L=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,P=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,E=1-.002516*T-7.4e-6*T*T,A1=119.75+131.849*T,A2=53.09+479264.29*T;let s=0;
+for(const[d,mm,p,f,c]of MT)s+=c*(mm?Math.pow(E,Math.abs(mm)):1)*sn(d*D+mm*M+p*P+f*F);
+s+=3958*sn(A1)+1962*sn(L-F)+318*sn(A2);const O=125.04452-1934.136261*T;return m(L+s/1e6-.00478*sn(O)-.00036*sn(2*(280.4665+36000.7698*T)),360)},
+asc:(J,lat,lon)=>{const T=(J-2451545)/36525,th=m(280.46061837+360.98564736629*(J-2451545)+3.87933e-4*T*T+lon,360),e=23.4392911-.0130042*T;return m(Math.atan2(cs(th),-(sn(th)*cs(e)+Math.tan(lat*r)*sn(e)))/r,360)},
+ayan:J=>23.8531+(J-2451545)/36525*100*.013969,m}})();
+const offs=(t,tz)=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(t/1000)*1000};
+const toUtc=(ds,hh,mm,tz)=>{const [y,mo,d]=ds.split('-').map(Number),g=Date.UTC(y,mo-1,d,hh,mm);if(!tz)return g;let t=g-offs(g,tz);t=g-offs(t,tz);return t};
+let SGOUT=null;
+const calc=()=>{const ds=$('dob').value,box=$('signs');SGOUT=null;
+if(!ds||ds>$('dob').max||ds<'1900-01-01'){box.hidden=true;return}
+const pk=pobFind($('pob').value),pl=pk?PL[pk]:null,tm=$('tob').value,tz=pl?pl[2]:null;
+let t0,t1;
+if(tm){const [h,mi]=tm.split(':').map(Number);t0=t1=toUtc(ds,h,mi,tz)}else{t0=toUtc(ds,0,0,tz);t1=toUtc(ds,23,59,tz)}
+const J0=A.jd(t0),J1=A.jd(t1),res={};
+const at=(f,J)=>A.m(f(J),360),sid=(v,J)=>A.m(v-A.ayan(J),360);
+const names=(a,b,vedic)=>{const i=Math.floor(a/30),j=Math.floor(b/30),x=SG[i],y=SG[j];const f=z=>vedic?z[2]+' '+z[1]+' ('+z[0]+')':z[2]+' '+z[0];return i===j?f(x):f(x)+' or '+f(y)};
+const row=(label,fn)=>{const a=at(fn,J0),b=at(fn,J1);return[label,names(a,b,false),names(sid(a,J0),sid(b,J1),true)]};
+const rows=[row('Sun ☉',A.sun),row('Moon ☽',A.moon)];
+let ris;if(tm&&pl){const a=A.asc(J0,pl[0],pl[1]);ris=['Rising ↑',names(a,a,false),names(sid(a,J0),sid(a,J0),true)]}else ris=['Rising ↑','Needs birth time and place','Needs birth time and place'];
+rows.push(ris);
+const exact=tm&&pl;
+box.hidden=false;
+box.innerHTML='<h3>Your signs ✨</h3><table><tr><th></th><th>Western</th><th>Vedic</th></tr>'+rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table><small class="sm">'+(exact?'Calculated from your birth date, time and place.':'Add your birth time and place for exact Moon and Rising signs.')+' Western = tropical zodiac; Vedic = sidereal (Lahiri).</small>';
+SGOUT=rows.map(r=>r[0].replace(/ [^ ]*$/,'')+': Western '+r[1]+' | Vedic '+r[2])};
+$('dob').addEventListener('change',()=>{updateDob();if($('dob').value>$('dob').max){$('err').textContent='You must be at least '+minAge()+' years old to book. Please check your date of birth.';$('dob').value=''}else if($('err').textContent.startsWith('You must be at least'))$('err').textContent='';calc()});
+f.addEventListener('input',e=>{if(e.target.id!=='dob'){updateDob();calc()}});
+f.addEventListener('change',e=>{if(e.target.id!=='dob'){updateDob();if($('dob').value&&$('dob').value>$('dob').max){$('dob').value='';$('err').textContent='Date of birth cleared: the age limit for this country is '+minAge()+'+. Please enter it again.'}calc()}});
+
+/* ---------- booking steps ---------- */
+const AJ=window.AJA,SV=AJ.SERVICES,IST=330*6e4,GAP={Online:15,Offline:30};
+let step=1,SLOTS=null,SEL=[],OFFLINE_OK=false,SENDING=false;
+const svcOf=id=>SV.find(s=>s.id===id);
+const selectedIds=()=>[...f.querySelectorAll('input[name=svc]:checked')].map(x=>x.value);
+const fmtDate=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})};
+const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+' '+(h<12?'am':'pm')};
+const toMs=(ds,t)=>{const [y,mo,d]=ds.split('-').map(Number),[h,mi]=t.split(':').map(Number);return Date.UTC(y,mo-1,d,h,mi)-IST};
+const span=s=>{const a=toMs(s.date,s.time);return[a,a+(s.dur+GAP[s.mode])*6e4]};
+const clash=(a,b)=>{const[x,y]=span(a),[p,q]=span(b);return x<q&&p<y};
+const modeLabel=m=>m==='Online'?'Online (Zoom)':'Offline (in person)';
+const go=n=>{step=n;for(let i=1;i<=4;i++){$('p'+i).hidden=i!==n;const li=$('st'+i);li.className=i===n?'on':i<n?'done':''}
+$('err').textContent='';window.scrollTo({top:0,behavior:'smooth'})};
+const ready=!!AJ.API;
+if(!ready){f.hidden=true;$('soon').hidden=false}
+
+/* step 1: services */
+const preset=new URLSearchParams(location.search).get('service');
+f.querySelectorAll('input[name=svc]').forEach(x=>{if(x.value===preset)x.checked=true});
+const syncArea=()=>{$('areawrap').hidden=!selectedIds().includes('tarot')};syncArea();
+f.addEventListener('change',e=>{if(e.target.name==='svc')syncArea()});
+
+/* step 2: details (validation kept from the earlier form) */
+const validateDetails=()=>{
+const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
+if(missing){$('err').textContent='Please fill in all details.';missing.focus();return false}
+const q=n=>f.elements[n].value.trim();
+if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test(q('Name'))){f.elements['Name'].focus();$('err').textContent='Please enter a valid name (letters only, at least 2).';return false}
+updateDob();if(!$('dob').value||$('dob').value<$('dob').min||$('dob').value>$('dob').max){fail('dob','You must be at least '+minAge()+' years old to book. Please check your date of birth.');return false}
+if(!pobFind($('pob').value)){fail('pob','Please choose your birth place from the suggestions (pick the nearest big city if yours is not listed).');return false}
+$('pob').value=pobFind($('pob').value);
+if($('country').value===NL&&!curC()){$('err').textContent='Country not found. Please check the spelling and pick from the suggestions.';return false}
+if($('sState')&&$('sState').value===NL){const c=curC();if(c&&c[1].length&&!c[1].some(x=>norm(x)===norm(val('State')))){$('err').textContent='State not found in this country. Please pick from the suggestions.';return false}}
+if(!/^[\p{L}\p{M} .'()-]{2,60}$/u.test(val('City'))){$('err').textContent='Please enter a valid city name (letters only).';return false}
+const r=rule(),n=$('phone').value;
+if(r?!(n.length>=r[2]&&n.length<=r[3]&&(r[1]!==91||/^[6-9]/.test(n))):!/^\+[1-9]\d{7,14}$/.test(n)){fail('phone',$('hint').textContent);return false}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim())){$('err').textContent='Please enter a valid email address.';$('email').focus();return false}
+$('err').textContent='';return true};
+
+/* step 3: one card per service, slots come from the booking sheet */
+const loadSlots=async()=>{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots};
+const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
+const datesFor=s=>Object.keys((SLOTS&&SLOTS[s.mode+'-'+s.dur])||{}).filter(d=>SLOTS[s.mode+'-'+s.dur][d].length).sort();
+const cardHtml=(s,i)=>{const v=svcOf(s.id),ds=datesFor(s);let h='<div class="scard" data-i="'+i+'"><h3>'+v.name+'</h3>';
+h+=v.modes.length>1?'<div class="seg" role="radiogroup" aria-label="Session type">'+v.modes.map(m=>'<label><input type="radio" name="mode'+i+'" value="'+m+'"'+(s.mode===m?' checked':'')+'> '+modeLabel(m)+'</label>').join('')+'</div>':'<p class="info"><span class="pill">'+modeLabel(s.mode)+'</span></p>';
+h+=v.durations.length>1?'<label>Duration<select data-f="dur">'+v.durations.map(d=>'<option value="'+d+'"'+(s.dur===d?' selected':'')+'>'+d+' minutes</option>').join('')+'</select></label>':'<p class="info">'+s.dur+' minutes</p>';
+if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon or message us on WhatsApp.</p>';
+else h+='<label>Date<select data-f="date"><option value="">Select date</option>'+ds.map(d=>'<option value="'+d+'"'+(s.date===d?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></label><div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
+if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a peaceful space, not a crowded one. Travel and other expenses are borne by the client.</p>';
+return h+'</div>'};
+const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
+if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
+box.innerHTML=s.date?list.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join(''):'<span class="info">Choose a date to see times.</span>'};
+const renderAll=()=>{$('cards').innerHTML=SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
+const refreshTimes=()=>SEL.forEach((s,i)=>renderTimes(i));
+const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.returnValue==='yes'?(OFFLINE_OK=true,yes&&yes()):(no&&no());d.showModal()};
+$('tcYes').onclick=()=>$('tc').close('yes');$('tcNo').onclick=()=>$('tc').close('no');
+$('cards').addEventListener('change',e=>{const c=e.target.closest('.scard');if(!c)return;const i=+c.dataset.i,s=SEL[i];
+if(e.target.type==='radio'){const m=e.target.value;if(m===s.mode)return;
+const apply=()=>{s.mode=m;s.date='';s.time='';renderAll()};
+if(m==='Offline'&&!OFFLINE_OK){askTerms(apply,()=>renderAll())}else apply();return}
+if(e.target.dataset.f==='dur'){s.dur=+e.target.value;s.date='';s.time='';renderAll()}
+if(e.target.dataset.f==='date'){s.date=e.target.value;s.time='';renderTimes(i)}});
+$('cards').addEventListener('input',e=>{if(e.target.dataset.f==='place'){const c=e.target.closest('.scard');SEL[+c.dataset.i].place=e.target.value}});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
+const enterStep3=async()=>{buildSel();go(3);$('cards').innerHTML='<p class="info">Loading open times…</p>';$('next3').disabled=true;
+try{await loadSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or message us on WhatsApp.</p>';return}
+renderAll();$('next3').disabled=false;
+if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK)askTerms(null,()=>{go(1);$('err').textContent='Offline sessions need your agreement to the offline terms. Please change your choice or agree to continue.'})};
+const validateSlots=()=>{for(const [i,s] of SEL.entries()){const n=svcOf(s.id).name;
+if(!s.date||!s.time){$('err').textContent='Please choose a date and time for '+n+'.';return false}
+if(s.mode==='Offline'&&s.place.trim().length<8){$('err').textContent='Please tell us where the '+n+' session will take place.';return false}}
+if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK){$('err').textContent='Please agree to the offline terms to continue.';return false}
+$('err').textContent='';return true};
+
+/* step 4: review and send */
+const showReview=()=>{$('sum').innerHTML=SEL.map(s=>'<div><b>'+svcOf(s.id).name+'</b> · '+modeLabel(s.mode)+'<br>'+fmtDate(s.date)+', '+fmtTime(s.time)+' IST · '+s.dur+' minutes</div>').join('');
+$('offnote').hidden=!SEL.some(s=>s.mode==='Offline');go(4)};
+$('next1').onclick=()=>{if(!selectedIds().length){$('err').textContent='Please choose at least one service.';return}$('err').textContent='';go(2)};
+$('back2').onclick=()=>go(1);
+$('next2').onclick=()=>{if(validateDetails())enterStep3()};
+$('back3').onclick=()=>go(2);
+$('next3').onclick=()=>{if(validateSlots())showReview()};
+$('back4').onclick=()=>go(3);
+f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.type!=='submit'){e.preventDefault()}});
+f.onsubmit=async e=>{e.preventDefault();if(step!==4||SENDING)return;
+if(!$('ok').checked){$('err').textContent='Please tick the agreement box.';return}
+if(!$('ok2').checked){$('err').textContent='Please tick the permission box to download the guidelines PDF.';return}
+if(!validateDetails()||!validateSlots())return;
+calc();const q=n=>f.elements[n].value.trim(),r=rule(),n=$('phone').value;
+const payload={action:'create',website:q('website'),name:q('Name'),email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
+signs:SGOUT||[],country:val('Country'),state:val('State'),city:val('City'),area:q('Area'),questionArea:selectedIds().includes('tarot')?val('Question area'):'',
+cityCheck:f.querySelector('input[name="City"]')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([val('City'),val('State'),val('Country')].join(', ')):'',
+pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,place:s.mode==='Offline'?s.place.trim():''}))};
+SENDING=true;const btn=$('send');btn.disabled=true;btn.textContent='Sending…';$('err').textContent='';
+try{const res=await fetch(AJ.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const j=await res.json();
+if(j.ok){location.href='pay.html?id='+encodeURIComponent(j.id)+'&pdf=1';return}
+if(j.error==='slot_taken'){SLOTS=null;$('err').textContent='';try{await loadSlots()}catch(x){}
+const bad=(j.taken||[]);SEL.forEach((s,i)=>{if(bad.includes(i)){s.date='';s.time=''}});renderAll();go(3);
+$('err').textContent='Sorry, a time you chose was just taken by someone else. Please choose another time.';}
+else $('err').textContent=j.message||'We could not send your booking. Please try again or message us on WhatsApp.'}
+catch(x){$('err').textContent='We could not send your booking. Please check your internet and try again, or message us on WhatsApp.'}
+SENDING=false;btn.disabled=false;btn.textContent='Submit booking request'};

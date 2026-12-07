@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a session · Aja Bhūtātman</title>
+<meta name="description" content="Book tarot reading, reiki, crystal healing, crystal placement or energy check with Aja Bhūtātman. All sessions are paid.">
+<meta property="og:title" content="Book a session · Aja Bhūtātman">
+<meta property="og:description" content="Book tarot reading, reiki, crystal healing, crystal placement or energy check with Aja Bhūtātman. All sessions are paid.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<header class="top"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="guidelines.html">Guidelines</a><a href="book.html" aria-current="page">Book</a><a href="contact.html">Contact</a></header>
+<section class="sec" id="book">
+<h2>Book Your Session</h2>
+<p class="note"><strong>All sessions are paid.</strong> Payment details are shown after you submit your booking.</p>
+<div id="soon" hidden>
+<p class="note">Online booking opens very soon. For now, please book on WhatsApp.</p>
+<a class="btn cta" href="https://wa.me/917984634553" target="_blank" rel="noopener">Book on WhatsApp</a>
+</div>
+<form id="f" novalidate>
+<ol class="steps" aria-label="Booking steps"><li id="st1" class="on">1 Service</li><li id="st2">2 Details</li><li id="st3">3 Time</li><li id="st4">4 Confirm</li></ol>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
+<div class="panel" id="p1">
+<p>Choose one or more services.</p>
+<div class="checks"><label class="chk"><input type="checkbox" name="svc" value="tarot"><div><b>Tarot Reading</b><span>Online (Zoom) or in person</span></div></label><label class="chk"><input type="checkbox" name="svc" value="reiki"><div><b>Reiki Healing</b><span>In person</span></div></label><label class="chk"><input type="checkbox" name="svc" value="crystal-healing"><div><b>Crystal Healing</b><span>In person</span></div></label><label class="chk"><input type="checkbox" name="svc" value="crystal-placement"><div><b>Crystal Placement</b><span>In person</span></div></label><label class="chk"><input type="checkbox" name="svc" value="energy-check"><div><b>Energy Check</b><span>In person</span></div></label></div>
+<div class="nav2"><button class="btn" type="button" id="next1">Next</button></div>
+</div>
+
+<div class="panel" id="p2" hidden>
+<p>Fields marked * are mandatory.</p>
+<label>Name *<input name="Name" autocomplete="name" required></label>
+<label>Date of birth *<input name="Date of birth" id="dob" type="date" min="1900-01-01" required></label>
+<small id="dobhint" class="sm"></small>
+<label>Time of birth *<input name="Time of birth" id="tob" type="time" required></label>
+<label>Place of birth * (pick the nearest big city)<input name="Place of birth" id="pob" autocomplete="off" maxlength="80" placeholder="Start typing your birth city" required></label>
+<div id="pobl"></div>
+<div id="signs" hidden></div>
+<label>Email *<input name="Email" id="email" type="email" autocomplete="email" required></label>
+<label>Country *<select name="Country" id="country" required></select></label>
+<div id="cbox"></div>
+<label>State / Province *<span id="stbox"></span></label>
+<div id="stother"></div>
+<label>City *<span id="citybox"></span></label>
+<div id="otherbox"></div>
+<label>Area (optional)<input name="Area" maxlength="80"></label>
+<label for="phone">Phone number *</label>
+<div class="ph"><select id="code" aria-label="Country code"></select><input name="Number" id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required></div>
+<small id="hint"></small>
+<div id="areawrap"><label>Question area (for tarot)<select name="Question area" id="area"><option>Love</option><option>Career</option><option>Money</option><option>Family</option><option>Other</option></select></label>
+<div id="areabox"></div></div>
+<div class="nav2"><button class="btn alt" type="button" id="back2">Back</button><button class="btn" type="button" id="next2">Next</button></div>
+</div>
+
+<div class="panel" id="p3" hidden>
+<p>Choose your mode, date and time for each service.</p>
+<div id="cards"></div>
+<div class="nav2"><button class="btn alt" type="button" id="back3">Back</button><button class="btn" type="button" id="next3">Next</button></div>
+</div>
+
+<div class="panel" id="p4" hidden>
+<h3>Your booking</h3>
+<div class="sum" id="sum"></div>
+<p id="offnote" class="info" hidden>Offline terms accepted. <a href="offline-terms.html" target="_blank" rel="noopener">Read them again</a>.</p>
+<h3>Please read before booking</h3>
+<ol class="gl">
+<li>All sessions are <strong>paid</strong>. Tarot readings are at least 30 minutes. Healing sessions are 45 minutes.</li>
+<li>Extra time is in 15-minute steps and depends on availability. The session continues only after the extra payment is received.</li>
+<li>Payment in advance confirms your slot.</li>
+<li>Please join on time. Late joining may reduce your session time.</li>
+<li>Every session must be booked <strong>at least 24 hours in advance</strong>.</li>
+<li>Fees are non-refundable.</li>
+<li>Aja Bhūtātman may decline or reschedule a booking if needed.</li>
+<li>Keep your main questions ready.</li>
+</ol>
+<label class="agree"><input type="checkbox" id="ok"> <span>I have read and agree to these instructions.</span></label>
+<label class="agree"><input type="checkbox" id="ok2"> <span>I give permission to download the Reading Guidelines PDF to my device. *</span></label>
+<div class="nav2"><button class="btn alt" type="button" id="back4">Back</button><button class="btn" type="submit" id="send">Submit booking request</button></div>
+</div>
+<p id="err" role="alert"></p>
+</form>
+<dialog id="tc"><h2>Offline session terms</h2>
+<ol class="gl">
+<li>The session takes place at a place arranged by you.</li>
+<li>Travel and any other expenses are borne by the client.</li>
+<li>You will arrange a peaceful space for the session, not a crowded one.</li>
+<li>Aja Bhūtātman’s decision on every booking is final, and a request may be declined.</li>
+</ol>
+<div class="nav2"><button class="btn alt" type="button" id="tcNo">Go back</button><button class="btn" type="button" id="tcYes">I agree</button></div>
+</dialog>
+</section>
+<p class="foot">© Aja Bhūtātman · Ancient wisdom, modern clarity</p>
+</main>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/geodata.js"></script>
+<script src="assets/js/places.js"></script>
+<script src="assets/js/form.js"></script>
+
+</body>
+</html>
