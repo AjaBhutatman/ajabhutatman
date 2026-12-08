@@ -8,8 +8,15 @@
 <meta property="og:title" content="Aja Bhūtātman · Tarot Reading and Healing">
 <meta property="og:description" content="Ancient wisdom, modern clarity. Book your session online.">
 <style>
-html,body{margin:0;background:#E8DFF0}
-.hero{position:relative;width:100%;max-width:calc(100vh * 1440 / 810);margin:0 auto}
+html,body{margin:0;min-height:100%;background:#E3D8F0}
+/* soft blurred copy of the same artwork fills the whole window, so the picture has no hard edges */
+body::before{content:"";position:fixed;inset:-6%;z-index:0;background:url("home-landing.jpg") center/cover no-repeat;filter:blur(34px) saturate(1.05);transform:scale(1.06)}
+.hero{position:relative;z-index:1;width:min(100vw,calc(100vh * 1440 / 810));margin:0 auto;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,#000 0,#000 96%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,#000 0,#000 96%,transparent 100%);
+  mask-composite:intersect}
+@media (max-aspect-ratio:1/1){.hero{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 96%,transparent 100%)}}
 .hero img{display:block;width:100%;height:auto}
 .hero a{position:absolute;display:block;border-radius:999px}
 .hero a:focus-visible{outline:2px solid #382058;outline-offset:2px}
