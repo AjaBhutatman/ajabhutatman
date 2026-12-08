@@ -1,6 +1,6 @@
 /* Site settings. After the Google Sheet setup, paste the web app link between the quotes on the API line. */
 window.AJA={
-  API:'',
+  API:'https://script.google.com/macros/s/AKfycbymbbaeI5QZQh14Fs3X5sIe0L7GqEp4SNciQbUa0oY5BNy7YZ5sUT4qS5OCihevam4/exec',
   UPI_ID:'',
   PAYEE:'Aja Bhūtātman',
   QR:'payment-qr.png',
