@@ -41,7 +41,7 @@ a{color:var(--deep)}
 .links{display:grid;gap:10px;margin:22px auto;max-width:420px}
 .links a,.contact a{border:1px solid var(--lav);border-radius:40px;padding:11px 18px;text-decoration:none;text-align:center;overflow-wrap:anywhere;background:#fff}
 .contact{display:grid;gap:10px;margin:14px auto;max-width:420px}
-.foot{margin-top:50px;text-align:center;font-size:13px;opacity:.85}
+.foot{margin-top:50px;text-align:center;font:500 16px 'Cormorant Garamond',Georgia,serif;opacity:.9}
 
 /* booking form */
 .steps{display:flex;gap:6px;margin:18px 0 6px;padding:0;list-style:none;font-size:12px}
