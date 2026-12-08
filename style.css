@@ -92,3 +92,6 @@ dialog h2{text-align:left;font-size:26px}
 .qr{display:block;max-width:260px;width:100%;margin:12px auto;border-radius:14px;border:1px solid var(--lav);background:#fff}
 .hold{font-weight:500;color:var(--deep)}
 .qr[hidden],[hidden]{display:none!important}
+
+body::before{content:"";position:fixed;inset:0;background:url(watermark.png) center/min(70vw,520px) no-repeat;opacity:.08;pointer-events:none;z-index:50}
+main,.top{position:relative;z-index:1}

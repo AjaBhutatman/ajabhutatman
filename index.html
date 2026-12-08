@@ -20,12 +20,13 @@ a{color:#43394f;text-decoration:none}
 .menu a{padding:4px 0;border-bottom:1px solid transparent}
 .menu a:hover,.menu a[aria-current=page]{border-bottom-color:#9a7533}
 @media(max-width:640px){.nav{padding:8px 14px}.brand{font-size:21px}.brand img{height:38px;width:38px}.menu{order:3;width:100%;justify-content:center;gap:2px 16px;font-size:14px}}
-.hero{position:relative;max-width:1000px;margin:0 auto}
+.hero{position:relative;max-width:1000px;margin:0 auto;container-type:inline-size}
 .hero img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+@media(min-aspect-ratio:1/1) and (min-width:700px){.hero{width:min(100%,max(640px,calc((100vh - 66px)*.7907)))}}
 @media(max-width:900px){.hero img{-webkit-mask-image:none;mask-image:none}}
 .hot{position:absolute;display:block;border-radius:40px}
 .hot:focus-visible,.hot:hover{outline:2px solid #a9833d;outline-offset:2px}
-.cap{position:absolute;text-align:center;font:italic 500 min(1.9vw,17px)/1.2 "Cormorant Garamond",serif;color:#6b5a86}
+.cap{position:absolute;text-align:center;font:italic 500 2.1cqw/1.2 "Cormorant Garamond",serif;color:#6b5a86}
 .cap:hover{color:#a9833d}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
