@@ -7,33 +7,91 @@
 <meta name="description" content="Ancient wisdom, modern clarity. Tarot reading, reiki, crystal healing, crystal placement and energy check with Aja Bhūtātman.">
 <meta property="og:title" content="Aja Bhūtātman · Tarot Reading and Healing">
 <meta property="og:description" content="Ancient wisdom, modern clarity. Book your session online.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=Noto+Serif+Devanagari:wght@500&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;background:#E8DFF0}
-.hero{position:relative;width:100%;max-width:calc(100vh * 1672 / 941);margin:0 auto}
-.hero img{display:block;width:100%;height:auto}
-.hero a{position:absolute;display:block;border-radius:999px}
-.hero a:focus-visible{outline:2px solid #382058;outline-offset:2px}
-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#e9def3;color:#43394f;font:300 16px/1.5 Jost,sans-serif}
+a{color:#43394f;text-decoration:none}
+.nav{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 22px;padding:10px 28px;background:rgb(247,237,227);border-bottom:1px solid #dbc9d6}
+.brand{display:flex;align-items:center;gap:12px;font:600 24px 'Cormorant Garamond',serif;color:#43394f}
+.brand img{height:50px;width:50px;display:block}
+.menu{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:15px}
+.menu a{padding:4px 0;border-bottom:1px solid transparent}
+.menu a:hover,.menu a[aria-current=page]{border-bottom-color:#9a7533}
+@media(max-width:640px){.nav{padding:8px 14px}.brand{font-size:21px}.brand img{height:38px;width:38px}.menu{order:3;width:100%;justify-content:center;gap:2px 16px;font-size:14px}}
+.hero{position:relative;width:100%;margin:0 auto}
+.hero img.art{display:block;width:100%;height:auto;position:relative;z-index:1}
+.stage{position:relative}
+.bgb{position:fixed;inset:-60px;z-index:-1;background:url(home-landing.jpg) center top/cover no-repeat;filter:blur(38px) saturate(1.05)}
+.hot{z-index:2;position:absolute;display:block;border-radius:40px}
+.soc{z-index:2;position:absolute;top:85.56%;width:3.375%;aspect-ratio:1;border-radius:50%;transition:transform .18s,box-shadow .18s}
+.hot:focus-visible,.hot:hover{outline:2px solid #a9833d;outline-offset:2px}
+.soc:hover,.soc:focus-visible{transform:scale(1.14);box-shadow:0 0 0 3px rgba(176,138,78,.65);outline:none}
+.sk{position:absolute;z-index:2;left:16.6%;top:7.4%;transform:translateY(-50%);padding-left:1.4cqw;border-left:1px solid rgba(169,131,61,.7);font:500 1.5cqw/1.5 "Noto Serif Devanagari","Cormorant Garamond",serif;color:#8d6a2a;white-space:nowrap;pointer-events:none}
+.hero{container-type:inline-size}
+.mob{display:none}
+@media(min-width:801px){.nav{display:none}.brand img{border-radius:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:800px){
+.hero{display:none}
+.mob{display:block;text-align:center;padding:34px 22px 40px;max-width:520px;margin:0 auto}
+.mob h1{margin:0;font:500 clamp(40px,12vw,56px)/1.05 'Cormorant Garamond',Georgia,serif;color:#4a2878}
+.mob .tag{margin:8px 0 0;font:italic 500 clamp(22px,6.4vw,28px)/1.2 'Cormorant Garamond',Georgia,serif;color:#a9833d}
+.mob .sk2{margin:10px 0 0;font:500 clamp(14px,4vw,17px)/1.5 "Noto Serif Devanagari",serif;color:#8d6a2a}
+.mob .sub{margin:14px 0 22px;font:500 clamp(16px,4.6vw,19px)/1.4 'Cormorant Garamond',Georgia,serif;color:#4a2878}
+.mob .btns{display:flex;flex-direction:column;gap:12px;align-items:center}
+.mob .b{width:100%;max-width:300px;padding:13px 18px;border-radius:40px;font:500 18px 'Cormorant Garamond',Georgia,serif;color:#fff;background:#7a55a3;border:1px solid #7a55a3}
+.mob .b.o{background:transparent;color:#4a2878;border-color:#7a55a3}
+.mob .lotus{display:block;width:100%;max-width:380px;height:auto;margin:26px auto 6px;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
+.mob .icons{display:flex;gap:14px;justify-content:center}
+.mob .icons a{width:46px;height:46px;border-radius:50%;border:1.5px solid #b08a4e;display:grid;place-items:center;background:rgba(255,255,255,.35)}
+.mob .icons svg{width:22px;height:22px;fill:#4a2878}
+}
 </style>
 </head>
 <body>
-<h1>Aja Bhūtātman · Ancient wisdom, modern clarity</h1>
+<header class="nav">
+<a class="brand" href="index.html"><img src="home-logo.png" alt="Aja Bhūtātman" width="120" height="120"></a>
+<nav class="menu" aria-label="Main menu">
+<a href="index.html" aria-current="page">Home</a>
+<a href="about.html">About</a>
+<a href="services.html">Services</a>
+<a href="guidelines.html">Guidelines</a>
+<a href="book.html">Book</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+<div class="stage"><div class="bgb" aria-hidden="true"></div>
+<main>
+<h1 class="sr">Aja Bhūtātman · Ancient wisdom, modern clarity</h1>
 <div class="hero">
-  <img src="home-landing.jpg" alt="Aja Bhūtātman. Ancient wisdom, modern clarity. Tarot Reading, Healing, Spiritual Guidance.">
-    <a href="index.html" style="left:52.333%;top:5.845%;width:5.682%;height:4.570%" aria-label="Home"></a>
-    <a href="about.html" style="left:59.510%;top:5.845%;width:4.187%;height:4.570%" aria-label="About"></a>
-    <a href="services.html" style="left:65.490%;top:5.845%;width:6.579%;height:4.570%" aria-label="Services"></a>
-    <a href="guidelines.html" style="left:73.864%;top:5.845%;width:6.579%;height:4.570%" aria-label="Guidelines"></a>
-    <a href="book.html" style="left:82.835%;top:5.845%;width:3.708%;height:4.570%" aria-label="Book"></a>
-    <a href="contact.html" style="left:88.816%;top:5.845%;width:5.383%;height:4.570%" aria-label="Contact"></a>
-    <a href="index.html" style="left:5.861%;top:1.913%;width:24.940%;height:11.690%" aria-label="Aja Bhūtātman home"></a>
-    <a href="services.html" style="left:22.548%;top:56.854%;width:17.404%;height:6.589%" aria-label="Explore the Path"></a>
-    <a href="about.html" style="left:42.344%;top:56.854%;width:15.311%;height:6.589%" aria-label="Learn More"></a>
-    <a href="book.html" style="left:60.048%;top:56.854%;width:17.464%;height:6.589%" aria-label="Begin Your Journey"></a>
-    <a href="https://www.youtube.com/@ajabhutatman" style="left:41.089%;top:85.760%;width:3.349%;height:5.739%" aria-label="YouTube" target="_blank" rel="noopener"></a>
-    <a href="https://www.instagram.com/ajabhutatman/" style="left:45.933%;top:85.760%;width:3.349%;height:5.739%" aria-label="Instagram" target="_blank" rel="noopener"></a>
-    <a href="https://www.facebook.com/ajabhutatman" style="left:50.778%;top:85.760%;width:3.349%;height:5.739%" aria-label="Facebook" target="_blank" rel="noopener"></a>
-    <a href="https://wa.me/917984634553" style="left:55.562%;top:85.760%;width:3.349%;height:5.739%" aria-label="WhatsApp" target="_blank" rel="noopener"></a>
+<img class="art" src="home-landing.jpg" width="3200" height="1800" alt="Aja Bhūtātman. Ancient wisdom, modern clarity. Tarot Reading, Healing, Spiritual Guidance. A glowing lotus on still water with amethyst crystals and tarot cards.">
+<div class="sk" lang="sa">यत् भवतः अस्ति, तत् भवन्तम् आगच्छति॥</div>
+<a class="hot" href="index.html" aria-label="Aja Bhūtātman home" style="left:5.4%;width:11%;top:1.6%;height:8.4%"></a>
+<a class="hot" href="index.html" aria-label="Home" style="left:52.25%;width:5.75%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="about.html" aria-label="About" style="left:59.5%;width:4.19%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="services.html" aria-label="Services" style="left:65.38%;width:6.69%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="guidelines.html" aria-label="Guidelines" style="left:73.94%;width:6.44%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="book.html" aria-label="Book" style="left:82.88%;width:3.56%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="contact.html" aria-label="Contact" style="left:88.94%;width:5.12%;top:5.2%;height:5.6%"></a>
+<a class="hot" href="services.html" aria-label="Explore the path: our services" style="left:22.5%;width:17.44%;top:56.78%;height:6.67%"></a>
+<a class="hot" href="about.html" aria-label="Learn more about Aja Bhūtātman" style="left:42.31%;width:15.4%;top:56.78%;height:6.67%"></a>
+<a class="hot" href="book.html" aria-label="Begin your journey: book a session" style="left:60.06%;width:17.44%;top:56.78%;height:6.67%"></a>
+<a class="soc" href="https://www.youtube.com/@ajabhutatman" target="_blank" rel="noopener" aria-label="YouTube" style="left:41.08%"></a>
+<a class="soc" href="https://www.instagram.com/ajabhutatman/" target="_blank" rel="noopener" aria-label="Instagram" style="left:45.92%"></a>
+<a class="soc" href="https://www.facebook.com/ajabhutatman" target="_blank" rel="noopener" aria-label="Facebook" style="left:50.75%"></a>
+<a class="soc" href="https://api.whatsapp.com/send?phone=917984634553&amp;text=Hello%20Aja%2C%20I%20would%20like%20to%20know%20more%20about%20your%20sessions." target="_blank" rel="noopener" aria-label="WhatsApp" style="left:55.56%"></a>
 </div>
+<div class="mob">
+<div class="mh" aria-hidden="true" style="font:500 clamp(40px,12vw,56px)/1.05 'Cormorant Garamond',Georgia,serif;color:#4a2878">Aja Bhūtātman</div>
+<p class="tag">Ancient wisdom, modern clarity</p>
+<p class="sk2" lang="sa">यत् भवतः अस्ति, तत् भवन्तम् आगच्छति॥</p>
+<p class="sub">Tarot Reading · Healing · Spiritual Guidance</p>
+<div class="btns"><a class="b" href="services.html">Explore the Path →</a><a class="b o" href="about.html">Learn More →</a><a class="b" href="book.html">Begin Your Journey →</a></div>
+<img class="lotus" src="home-lotus.jpg" alt="" width="840" height="380">
+<div class="icons"><a href="https://www.youtube.com/@ajabhutatman" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.8 15.2V8.8l5.7 3.2z"/></svg></a><a href="https://www.instagram.com/ajabhutatman/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.3 5.8a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg></a><a href="https://www.facebook.com/ajabhutatman" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6.3c0-.8.2-1.3 1.4-1.3H17V2h-2.6C11.3 2 10 3.7 10 6v2H7.5v3H10v11h4V11h2.8l.4-3z"/></svg></a><a href="https://api.whatsapp.com/send?phone=917984634553&amp;text=Hello%20Aja%2C%20I%20would%20like%20to%20know%20more%20about%20your%20sessions." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.800 14.200c-.2.700-1.300 1.300-1.800 1.400-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.3.500-.4.400c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.600-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg></a></div>
+</div>
+</main></div>
 </body>
 </html>
