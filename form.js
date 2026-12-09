@@ -148,7 +148,7 @@ h+=v.modes.length>1?'<div class="seg" role="radiogroup" aria-label="Session type
 h+=v.durations.length>1?'<label>Duration<select data-f="dur">'+v.durations.map(d=>'<option value="'+d+'"'+(s.dur===d?' selected':'')+'>'+d+' minutes</option>').join('')+'</select></label>':'<p class="info">'+s.dur+' minutes</p>';
 if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon or message us on WhatsApp.</p>';
 else h+=calHtml(s,i,ds)+'<div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
-if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a peaceful space, not a crowded one. Travel and other expenses are borne by the client.</p>';
+if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a quiet, peaceful space, free from crowds. Travel and other expenses are kindly borne by the jignasu.</p>';
 return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
 if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
