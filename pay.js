@@ -35,5 +35,7 @@ const load=async()=>{if(!AJ.API||!ID){$('pbody').innerHTML='<p class="note">We c
 try{const r=await fetch(AJ.API+'?action=booking&id='+encodeURIComponent(ID)+'&_='+Date.now());const j=await r.json();
 if(!j.ok){$('pbody').innerHTML='<p class="note">We could not find this booking. Please message on WhatsApp.</p>'+wa('');return}render(j)}
 catch(x){$('pbody').innerHTML='<p class="note">We could not load your booking. Please refresh, or message on WhatsApp.</p>'+wa('')}};
-if(P.get('pdf')==='1'){const a=$('pdf');a.hidden=false;try{a.click()}catch(x){}}
+if(P.get('pdf')==='1'){try{const a=document.createElement('a');a.href='Tarot-Reading-Guidelines.pdf';a.download='Aja Bhutatman Tarot Guidelines.pdf';document.body.appendChild(a);a.click();a.remove()}catch(x){}
+const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent='Your Reading Guidelines (PDF) has been downloaded to your device.';document.body.appendChild(t);t.onclick=()=>t.remove();setTimeout(()=>t.remove(),9000);
+try{history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(ID))}catch(x){}}
 load();

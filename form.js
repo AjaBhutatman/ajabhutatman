@@ -2,7 +2,7 @@
    New: service choice, per-service slots from the booking sheet, offline terms, payment hand-off. */
 const $=i=>document.getElementById(i),f=$('f');
 const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-const fail=(id,t)=>{$('err').textContent=t;$(id).focus()};
+const fail=(id,t)=>{$('err').textContent=t;const e=$({dob:'dobD',tob:'tobH'}[id]||id);if(e)e.focus()};
 const esc=t=>t.replace(/&/g,'&amp;');
 const opts=(l,first)=>(first?'<option value="">'+first+'</option>':'')+l.map(x=>'<option>'+esc(x)+'</option>').join('');
 $('code').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+' (+'+c[1]+')</option>').join('')+'<option value="x">Code not listed</option>';
@@ -82,13 +82,13 @@ const exact=tm&&pl;
 box.hidden=false;
 box.innerHTML='<h3>Your signs ✨</h3><table><tr><th></th><th>Western</th><th>Vedic</th></tr>'+rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table><small class="sm">'+(exact?'Calculated from your birth date, time and place.':'Add your birth time and place for exact Moon and Rising signs.')+' Western = tropical zodiac; Vedic = sidereal (Lahiri).</small>';
 SGOUT=rows.map(r=>r[0].replace(/ [^ ]*$/,'')+': Western '+r[1]+' | Vedic '+r[2])};
-$('dob').addEventListener('change',()=>{updateDob();if($('dob').value>$('dob').max){$('err').textContent='You must be at least '+minAge()+' years old to book. Please check your date of birth.';$('dob').value=''}else if($('err').textContent.startsWith('You must be at least'))$('err').textContent='';calc()});
+$('dob').addEventListener('change',()=>{updateDob();if($('dob').value>$('dob').max){$('err').textContent='You must be at least '+minAge()+' years old to book. Please check your date of birth.';clearDob()}else if($('err').textContent.startsWith('You must be at least'))$('err').textContent='';calc()});
 f.addEventListener('input',e=>{if(e.target.id!=='dob'){updateDob();calc()}});
-f.addEventListener('change',e=>{if(e.target.id!=='dob'){updateDob();if($('dob').value&&$('dob').value>$('dob').max){$('dob').value='';$('err').textContent='Date of birth cleared: the age limit for this country is '+minAge()+'+. Please enter it again.'}calc()}});
+f.addEventListener('change',e=>{if(e.target.id!=='dob'){updateDob();if($('dob').value&&$('dob').value>$('dob').max){clearDob();$('err').textContent='Date of birth cleared: the age limit for this country is '+minAge()+'+. Please enter it again.'}calc()}});
 
 /* ---------- booking steps ---------- */
 const AJ=window.AJA,SV=AJ.SERVICES,IST=330*6e4,GAP={Online:15,Offline:30};
-let step=1,SLOTS=null,SEL=[],OFFLINE_OK=false,SENDING=false;
+let step=1,SLOTS=null,OLDAPI=false,SEL=[],OFFLINE_OK=false,SENDING=false;
 const svcOf=id=>SV.find(s=>s.id===id);
 const selectedIds=()=>[...f.querySelectorAll('input[name=svc]:checked')].map(x=>x.value);
 const fmtDate=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})};
@@ -108,15 +108,51 @@ f.querySelectorAll('input[name=svc]').forEach(x=>{if(x.value===preset)x.checked=
 const syncArea=()=>{$('areawrap').hidden=!selectedIds().includes('tarot')};syncArea();
 f.addEventListener('change',e=>{if(e.target.name==='svc')syncArea()});
 
-/* time of birth: simple hour / minute / AM-PM choices (no pop-up clock) */
+/* date of birth: day / month / year choices */
+const clearDob=()=>{$('dob').value='';['dobD','dobM','dobY'].forEach(id=>{$(id).value=''})};
+(()=>{const y=$('dobY'),top=new Date().getFullYear()-18;let h='';for(let k=top;k>=1930;k--)h+='<option value="'+k+'">'+k+'</option>';y.insertAdjacentHTML('beforeend',h)})();
+const syncDob=()=>{const d=$('dobD').value,m=$('dobM').value,y=$('dobY').value;let v='';
+if(d&&m&&y){const t=new Date(Date.UTC(+y,+m-1,+d));if(t.getUTCMonth()===+m-1)v=y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0');else $('err').textContent='That date does not exist. Please check the day and month.'}
+if($('dob').value!==v){$('dob').value=v;$('dob').dispatchEvent(new Event('change',{bubbles:true}))}};
+['dobD','dobM','dobY'].forEach(id=>$(id).addEventListener('change',syncDob));
+
+/* time of birth: hour / minute / AM-PM choices, plus a clock to tap */
 const syncTob=()=>{const h=$('tobH').value,m=$('tobM').value,p=$('tobP').value;let v='';if(h&&m){let H=+h%12;if(p==='PM')H+=12;v=String(H).padStart(2,'0')+':'+m}
 if($('tob').value!==v){$('tob').value=v;$('tob').dispatchEvent(new Event('input',{bubbles:true}))}};
 ['tobH','tobM','tobP'].forEach(id=>$(id).addEventListener('change',syncTob));
+(()=>{const pop=$('clk'),face=$('clkFace'),hand=$('clkHand'),btn=$('clkBtn'),R=88;let mode='h';
+const put=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+const cur=()=>({h:+$('tobH').value||0,m:$('tobM').value===''?-1:+$('tobM').value,p:$('tobP').value||'AM'});
+const draw=()=>{const c=cur();face.querySelectorAll('.clkn').forEach(n=>n.remove());
+const lab=mode==='h'?[...Array(12)].map((_,k)=>k+1):[...Array(12)].map((_,k)=>k*5);
+lab.forEach((v,k)=>{const a=(mode==='h'?v:k)*30*Math.PI/180,n=document.createElement('span');n.className='clkn';n.textContent=mode==='h'?v:String(v).padStart(2,'0');
+n.style.left='calc(50% + '+(R*Math.sin(a)).toFixed(1)+'px)';n.style.top='calc(50% - '+(R*Math.cos(a)).toFixed(1)+'px)';
+if(mode==='h'?c.h===v:c.m===v)n.classList.add('sel');face.appendChild(n)});
+const deg=mode==='h'?(c.h?c.h*30:null):(c.m>=0?c.m*6:null);hand.hidden=deg===null;if(deg!==null)hand.style.transform='translateX(-50%) rotate('+deg+'deg)';
+$('clkH').textContent=c.h?String(c.h):'--';$('clkM').textContent=c.m>=0?String(c.m).padStart(2,'0'):'--';
+$('clkH').className=mode==='h'?'on':'';$('clkM').className=mode==='m'?'on':'';
+$('clkAM').className=c.p==='AM'?'on':'';$('clkPM').className=c.p==='PM'?'on':''};
+const open=()=>{pop.hidden=false;btn.setAttribute('aria-expanded','true');mode=cur().h?'m':'h';draw()};
+const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+btn.addEventListener('click',()=>pop.hidden?open():close());
+$('clkH').onclick=()=>{mode='h';draw()};$('clkM').onclick=()=>{mode='m';draw()};
+$('clkAM').onclick=()=>{put('tobP','AM');draw()};$('clkPM').onclick=()=>{put('tobP','PM');draw()};
+const pick=e=>{const r=face.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);let a=Math.atan2(dx,-dy)*180/Math.PI;if(a<0)a+=360;
+if(mode==='h'){let h=Math.round(a/30)%12;if(!h)h=12;put('tobH',String(h))}else put('tobM',String(Math.round(a/6)%60).padStart(2,'0'));draw()};
+let down=false;
+face.addEventListener('pointerdown',e=>{down=true;try{face.setPointerCapture(e.pointerId)}catch(x){}pick(e)});
+face.addEventListener('pointermove',e=>{if(down)pick(e)});
+face.addEventListener('pointerup',()=>{if(!down)return;down=false;if(mode==='h'){mode='m';draw()}else close()});
+face.addEventListener('pointercancel',()=>{down=false});
+document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!btn.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+['tobH','tobM','tobP'].forEach(id=>$(id).addEventListener('change',()=>{if(!pop.hidden)draw()}));
+})();
 
 /* step 2: details (validation kept from the earlier form) */
 const validateDetails=()=>{
 const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
-if(missing){$('err').textContent='Please fill in all details.';(missing.id==='tob'?$('tobH'):missing).focus();return false}
+if(missing){$('err').textContent='Please fill in all details.';($({dob:'dobD',tob:'tobH'}[missing.id]||missing.id)||missing).focus();return false}
 const q=n=>f.elements[n].value.trim();
 if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test(q('Name'))){f.elements['Name'].focus();$('err').textContent='Please enter a valid name (letters only, at least 2).';return false}
 updateDob();if(!$('dob').value||$('dob').value<$('dob').min||$('dob').value>$('dob').max){fail('dob','You must be at least '+minAge()+' years old to book. Please check your date of birth.');return false}
@@ -131,7 +167,7 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim())){$('err').text
 $('err').textContent='';return true};
 
 /* step 3: one card per service, slots come from the booking sheet */
-const loadSlots=async()=>{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots};
+const loadSlots=async()=>{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots;OLDAPI=!(j.v>=2)};
 const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
 const datesFor=s=>Object.keys((SLOTS&&SLOTS[s.mode+'-'+s.dur])||{}).filter(d=>SLOTS[s.mode+'-'+s.dur][d].length).sort();
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -153,7 +189,7 @@ return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
 if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
 box.innerHTML=s.date?list.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join(''):'<span class="info">Choose a date to see times.</span>'};
-const renderAll=()=>{$('cards').innerHTML=SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
+const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please message us on WhatsApp.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
 const refreshTimes=()=>SEL.forEach((s,i)=>renderTimes(i));
 const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.returnValue==='yes'?(OFFLINE_OK=true,yes&&yes()):(no&&no());d.showModal()};
 $('tcYes').onclick=()=>$('tc').close('yes');$('tcNo').onclick=()=>$('tc').close('no');
