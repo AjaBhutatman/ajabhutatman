@@ -129,11 +129,20 @@ $('err').textContent='';return true};
 const loadSlots=async()=>{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots};
 const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
 const datesFor=s=>Object.keys((SLOTS&&SLOTS[s.mode+'-'+s.dur])||{}).filter(d=>SLOTS[s.mode+'-'+s.dur][d].length).sort();
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const calHtml=(s,i,ds)=>{if(!s.vm||!/^\d{4}-\d{2}$/.test(s.vm))s.vm=(s.date||ds[0]).slice(0,7);
+const first=ds[0].slice(0,7),last=ds[ds.length-1].slice(0,7);if(s.vm<first)s.vm=first;if(s.vm>last)s.vm=last;
+const [y,m]=s.vm.split('-').map(Number),wd=new Date(Date.UTC(y,m-1,1)).getUTCDay(),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),set=new Set(ds);
+let h='<div class="cal" role="group" aria-label="Choose a date for '+svcOf(s.id).name+'"><div class="calh"><button type="button" class="calnav" data-cal="-1" aria-label="Previous month"'+(s.vm<=first?' disabled':'')+'>&#8249;</button><b>'+MN[m-1]+' '+y+'</b><button type="button" class="calnav" data-cal="1" aria-label="Next month"'+(s.vm>=last?' disabled':'')+'>&#8250;</button></div><div class="calg">';
+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(w=>h+='<span class="calw">'+w+'</span>');
+for(let k=0;k<wd;k++)h+='<span></span>';
+for(let d=1;d<=dim;d++){const ds2=s.vm+'-'+String(d).padStart(2,'0'),ok=set.has(ds2);h+='<button type="button" class="cald'+(ok?' on':'')+'"'+(ok?' data-d="'+ds2+'" aria-pressed="'+(s.date===ds2)+'"':' disabled')+'>'+d+'</button>'}
+h+='</div><p class="calsel">'+(s.date?'Selected: '+fmtDate(s.date):'Tap a highlighted date to see times.')+'</p></div>';return h};
 const cardHtml=(s,i)=>{const v=svcOf(s.id),ds=datesFor(s);let h='<div class="scard" data-i="'+i+'"><h3>'+v.name+'</h3>';
 h+=v.modes.length>1?'<div class="seg" role="radiogroup" aria-label="Session type">'+v.modes.map(m=>'<label><input type="radio" name="mode'+i+'" value="'+m+'"'+(s.mode===m?' checked':'')+'> '+modeLabel(m)+'</label>').join('')+'</div>':'<p class="info"><span class="pill">'+modeLabel(s.mode)+'</span></p>';
 h+=v.durations.length>1?'<label>Duration<select data-f="dur">'+v.durations.map(d=>'<option value="'+d+'"'+(s.dur===d?' selected':'')+'>'+d+' minutes</option>').join('')+'</select></label>':'<p class="info">'+s.dur+' minutes</p>';
 if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon or message us on WhatsApp.</p>';
-else h+='<label>Date<select data-f="date"><option value="">Select date</option>'+ds.map(d=>'<option value="'+d+'"'+(s.date===d?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></label><div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
+else h+=calHtml(s,i,ds)+'<div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
 if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a peaceful space, not a crowded one. Travel and other expenses are borne by the client.</p>';
 return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
@@ -150,7 +159,9 @@ if(m==='Offline'&&!OFFLINE_OK){askTerms(apply,()=>renderAll())}else apply();retu
 if(e.target.dataset.f==='dur'){s.dur=+e.target.value;s.date='';s.time='';renderAll()}
 if(e.target.dataset.f==='date'){s.date=e.target.value;s.time='';renderTimes(i)}});
 $('cards').addEventListener('input',e=>{if(e.target.dataset.f==='place'){const c=e.target.closest('.scard');SEL[+c.dataset.i].place=e.target.value}});
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
+$('cards').addEventListener('click',e=>{const n=e.target.closest('button[data-cal]');if(n){const c=n.closest('.scard'),s=SEL[+c.dataset.i],[y,m]=s.vm.split('-').map(Number),t=new Date(Date.UTC(y,m-1+(+n.dataset.cal),1));s.vm=t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0');renderAll();return}
+const dd=e.target.closest('button[data-d]');if(dd){const c=dd.closest('.scard'),s=SEL[+c.dataset.i];s.date=dd.dataset.d;s.time='';renderAll();return}
+const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
 const enterStep3=async()=>{buildSel();go(3);$('cards').innerHTML='<p class="info">Loading open times…</p>';$('next3').disabled=true;
 try{await loadSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or message us on WhatsApp.</p>';return}
 renderAll();$('next3').disabled=false;

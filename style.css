@@ -95,3 +95,15 @@ dialog h2{text-align:left;font-size:26px}
 
 body::before{content:"";position:fixed;inset:0;background:url(watermark.png) center/min(70vw,520px) no-repeat;opacity:.08;pointer-events:none;z-index:50}
 main,.top{position:relative;z-index:1}
+
+.cal{margin:12px 0 4px;max-width:360px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:17px}
+.calnav{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--deep);font-size:22px;line-height:1;cursor:pointer}
+.calnav[disabled]{opacity:.3;cursor:not-allowed}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calw{font-size:12px;color:#8b7f99;padding:4px 0}
+.cald{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:#b9b0c4;font:400 15px Jost,sans-serif}
+.cald.on{background:#ece4f6;color:var(--deep);font-weight:500;cursor:pointer}
+.cald.on:hover{background:#d9c9ee}
+.cald[aria-pressed=true]{background:var(--deep);color:#fff}
+.calsel{margin:8px 0 0;font-size:14px;color:#5b4e6a}

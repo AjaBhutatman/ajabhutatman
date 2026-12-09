@@ -6,7 +6,9 @@ const fmtDate=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(Date.
 const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+' '+(h<12?'am':'pm')};
 const wa=t=>'<a class="btn cta" target="_blank" rel="noopener" href="https://wa.me/'+AJ.WHATSAPP+(t?'?text='+encodeURIComponent(t):'')+'">Message on WhatsApp</a>';
 const summary=b=>'<div class="sum">'+b.rows.map(r=>'<div><b>'+esc(r.service)+'</b> · '+(r.mode==='Online'?'Online (Zoom)':'Offline (in person)')+'<br>'+fmtDate(r.date)+', '+fmtTime(r.start)+' IST · '+r.duration+' minutes</div>').join('')+'</div>';
-const payBox=()=>{let h='<div class="sum"><b>How to pay</b><br>Pay the session amount with the QR code'+(AJ.UPI_ID?' or UPI ID <b>'+esc(AJ.UPI_ID)+'</b>':'')+' below. If you are not sure of the amount, please message on WhatsApp first.</div>'+
+const names=b=>[...new Set(b.rows.map(r=>r.service))].join(', ');
+const waPay=b=>'<p class="info" style="text-align:center">Tap the button below. WhatsApp opens with your message ready. Aja Bhūtātman will send you the payment link there.</p><a class="btn cta" id="clickpay" target="_blank" rel="noopener" href="https://wa.me/'+AJ.WHATSAPP+'?text='+encodeURIComponent('Hello, I am looking forward to booking '+names(b)+'. Please share the payment link. Booking ID: '+ID)+'">Click to pay</a>';
+const payBox=b=>{if(!AJ.UPI_ID)return waPay(b);let h='<div class="sum"><b>How to pay</b><br>Pay the session amount with the QR code'+(AJ.UPI_ID?' or UPI ID <b>'+esc(AJ.UPI_ID)+'</b>':'')+' below. If you are not sure of the amount, please message on WhatsApp first.</div>'+
 '<img class="qr" id="qr" src="'+esc(AJ.QR)+'" alt="Payment QR code" onerror="this.hidden=true;document.getElementById(\'noqr\').hidden=false">'+
 '<p id="noqr" class="info" hidden style="text-align:center">The payment QR code is not available yet. Please message on WhatsApp for payment details.</p>'+
 '<label>Payment reference (UTR or transaction ID) *<input id="ref" maxlength="40" autocomplete="off" placeholder="e.g. 4126 xxxx xxxx"></label>'+
@@ -17,8 +19,8 @@ const render=b=>{$('ptitle').textContent='Hello '+b.name+', your booking';const 
 if(st==='Awaiting Payment'||st==='Approved'){
 if(st==='Approved')h+='<p class="info">Aja Bhūtātman has approved your request. Please complete the payment below.</p>';
 else if(b.holdUntil){HOLD=b.holdUntil;h+='<p class="hold" id="hold"></p>'}
-h+=payBox()}
-else if(st==='Awaiting Approval')h+='<p class="note">Your request has been received. Aja Bhūtātman will review it and you will get the payment details by email once it is approved.</p>'+wa('Hello, I have made a booking request.');
+h+=payBox(b)}
+else if(st==='Awaiting Approval')h+='<p class="note">Your request has been received. Aja Bhūtātman will review it and you will get the payment details by email once it is approved.</p>'+wa('Hello, I have made a booking request for '+names(b)+'. Booking ID: '+ID);
 else if(st==='Payment Submitted')h+='<p class="note">Thank you. Your payment details have been received. Your booking is confirmed after the payment is checked.</p>';
 else if(st==='Confirmed'){h+='<p class="note"><strong>Your booking is confirmed.</strong></p>';if(b.zoom)h+='<p style="text-align:center">Zoom link: <a href="'+esc(b.zoom)+'" target="_blank" rel="noopener">'+esc(b.zoom)+'</a></p>'}
 else h+='<p class="note">This booking is not active ('+esc(st)+'). Please message on WhatsApp for help.</p>'+wa('');
