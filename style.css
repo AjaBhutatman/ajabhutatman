@@ -162,3 +162,16 @@ h2{font-size:36px}.quote{font-size:25px;max-width:820px;margin-left:auto;margin-
 @media(min-width:1700px){
 body{font-size:18px}main{max-width:1280px}.top{margin-left:-52px;margin-right:-52px}
 }
+
+/* time choices grouped as Morning / Afternoon / Evening, tidy grid */
+.times{display:block}
+.tg{margin:12px 0 4px}
+.tg h4{margin:0 0 6px;font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.times button{width:100%;padding:10px 2px;font-size:14px;text-align:center}
+@media(min-width:600px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
+@media(min-width:1200px){
+main{width:min(94vw,1360px);max-width:none}
+.cards,.checks{grid-template-columns:repeat(3,1fr)}
+.cal{max-width:100%}.calg{gap:6px}.cald{max-width:56px;justify-self:center;width:100%}
+}

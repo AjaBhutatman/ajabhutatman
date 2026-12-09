@@ -188,7 +188,7 @@ if(s.mode==='Offline')h+='<label>Where will the session take place? (address and
 return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
 if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
-box.innerHTML=s.date?list.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join(''):'<span class="info">Choose a date to see times.</span>'};
+box.innerHTML=s.date?[['Morning',t=>t<'12:00'],['Afternoon',t=>t>='12:00'&&t<'17:00'],['Evening',t=>t>='17:00']].map(([nm,fn])=>{const g=list.filter(fn);return g.length?'<div class="tg"><h4>'+nm+'</h4><div class="tgrid">'+g.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join('')+'</div></div>':''}).join(''):'<span class="info">Choose a date to see times.</span>'};
 const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please message us on WhatsApp.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
 const refreshTimes=()=>SEL.forEach((s,i)=>renderTimes(i));
 const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.returnValue==='yes'?(OFFLINE_OK=true,yes&&yes()):(no&&no());d.showModal()};
