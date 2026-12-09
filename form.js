@@ -67,7 +67,7 @@ const offs=(t,tz)=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hour
 const toUtc=(ds,hh,mm,tz)=>{const [y,mo,d]=ds.split('-').map(Number),g=Date.UTC(y,mo-1,d,hh,mm);if(!tz)return g;let t=g-offs(g,tz);t=g-offs(t,tz);return t};
 let SGOUT=null;
 const calc=()=>{const ds=$('dob').value,box=$('signs');SGOUT=null;
-if(!ds||ds>$('dob').max||ds<'1900-01-01'){box.hidden=true;return}
+if(!ds||ds>$('dob').max||ds<'1930-01-01'){box.hidden=true;return}
 const pk=pobFind($('pob').value),pl=pk?PL[pk]:null,tm=$('tob').value,tz=pl?pl[2]:null;
 let t0,t1;
 if(tm){const [h,mi]=tm.split(':').map(Number);t0=t1=toUtc(ds,h,mi,tz)}else{t0=toUtc(ds,0,0,tz);t1=toUtc(ds,23,59,tz)}
@@ -108,10 +108,15 @@ f.querySelectorAll('input[name=svc]').forEach(x=>{if(x.value===preset)x.checked=
 const syncArea=()=>{$('areawrap').hidden=!selectedIds().includes('tarot')};syncArea();
 f.addEventListener('change',e=>{if(e.target.name==='svc')syncArea()});
 
+/* time of birth: simple hour / minute / AM-PM choices (no pop-up clock) */
+const syncTob=()=>{const h=$('tobH').value,m=$('tobM').value,p=$('tobP').value;let v='';if(h&&m){let H=+h%12;if(p==='PM')H+=12;v=String(H).padStart(2,'0')+':'+m}
+if($('tob').value!==v){$('tob').value=v;$('tob').dispatchEvent(new Event('input',{bubbles:true}))}};
+['tobH','tobM','tobP'].forEach(id=>$(id).addEventListener('change',syncTob));
+
 /* step 2: details (validation kept from the earlier form) */
 const validateDetails=()=>{
 const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
-if(missing){$('err').textContent='Please fill in all details.';missing.focus();return false}
+if(missing){$('err').textContent='Please fill in all details.';(missing.id==='tob'?$('tobH'):missing).focus();return false}
 const q=n=>f.elements[n].value.trim();
 if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test(q('Name'))){f.elements['Name'].focus();$('err').textContent='Please enter a valid name (letters only, at least 2).';return false}
 updateDob();if(!$('dob').value||$('dob').value<$('dob').min||$('dob').value>$('dob').max){fail('dob','You must be at least '+minAge()+' years old to book. Please check your date of birth.');return false}

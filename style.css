@@ -107,3 +107,4 @@ main,.top{position:relative;z-index:1}
 .cald.on:hover{background:#d9c9ee}
 .cald[aria-pressed=true]{background:var(--deep);color:#fff}
 .calsel{margin:8px 0 0;font-size:14px;color:#5b4e6a}
+.tob3{display:flex;gap:8px;margin-top:4px}.tob3 select{flex:1;min-width:0;margin:0}
