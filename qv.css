@@ -40,3 +40,22 @@ label small{opacity:.7}
 .vc figcaption b{display:block;font:500 22px "Cormorant Garamond",Georgia,serif;color:var(--deep);border-top:1px solid var(--line);padding-top:12px}
 .vc figcaption span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-top:2px;opacity:1}
 .vc.ghost{opacity:.75}.vc.ghost blockquote{font-style:normal}
+
+/* FAQ in right column of Contact */
+.tk-r.faq{padding:0}
+.tk-r.faq h3{margin:4px 0 12px;font-size:26px;text-align:left}
+.tk-r.faq details{margin:0 0 10px;max-width:none}
+.tk-r.faq summary{padding:14px 16px;font-size:16px}
+.tk-r.faq details p{padding:0 16px 16px;font-size:15px}
+.tk-r.faq a{display:inline}
+/* Voices: text left, illustration right */
+.vwrap{display:grid;grid-template-columns:1fr;gap:20px}
+.vleft{min-width:0}
+.vright{display:none}
+.vright img{display:block;width:100%;height:auto;opacity:.85}
+@media(min-width:900px){
+ .vwrap{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,70px);align-items:start}
+ .vright{display:block;position:sticky;top:90px;padding-top:30px;max-width:520px;justify-self:center;width:100%}
+ .vgrid{grid-template-columns:1fr!important}
+}
+.vleft h2{text-align:left}@media(max-width:899px){.vleft h2{text-align:center}}
