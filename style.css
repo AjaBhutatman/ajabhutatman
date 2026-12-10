@@ -175,3 +175,40 @@ main{width:min(94vw,1360px);max-width:none}
 .cards,.checks{grid-template-columns:repeat(3,1fr)}
 .cal{max-width:100%}.calg{gap:6px}.cald{max-width:56px;justify-self:center;width:100%}
 }
+
+/* top menu spans the whole screen; on big screens it sits at the right edge of the screen */
+.top{margin:0!important;padding:12px 4vw;max-width:none}
+@media(min-width:900px){.top{justify-content:flex-end;padding:14px 5vw}.top a{font-size:16px;padding:8px 18px}}
+@media(max-width:420px){.top{padding:8px 6px}}
+main{margin-top:0}
+html,body{background:var(--ivory)}
+
+/* soft, seamless background on every page (new pages get it automatically) */
+html{background:#fbf3e4}
+body{background:linear-gradient(180deg,#fbf3e4 0%,#f8f0f6 45%,#f0e8f8 100%);min-height:100vh}
+main{background:transparent!important;border:0!important}
+.top{background:rgba(251,243,228,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid rgba(169,131,61,.28)}
+main{display:flex;flex-direction:column;min-height:calc(100vh - 62px)}
+main>.foot{margin-top:auto;padding-top:50px}
+
+/* Contact (Let's talk) + Voices of Jignasu */
+.talk{display:grid;gap:18px;grid-template-columns:1fr}
+.tk-l{background:#e8def4;border-radius:22px;padding:clamp(18px,4vw,34px)}
+.tk-l h2{margin-top:0}
+.tk-r{padding:clamp(6px,2vw,18px)}
+.tk-r h3{margin:0 0 10px;font-size:24px}
+.tk-r a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tk-r a b{font-weight:500}.tk-r a span{color:var(--deep);font-size:14px;word-break:break-all;text-align:right}
+@media(min-width:800px){.talk{grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+.msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.msg.bad{color:#9b2f4a}
+.done{background:#fff;border-radius:16px;padding:16px;text-align:center;margin-top:14px}
+.lead{margin-top:0}
+.vgrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:700px){.vgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1200px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+.vc{margin:0;background:#fff;border:1px solid var(--lav);border-radius:18px;padding:18px}
+.vc blockquote{margin:0 0 10px;font-style:italic;font-size:18px;line-height:1.5}
+.vc figcaption{font-size:14px;color:var(--gold)}.vc figcaption span{color:var(--ink);opacity:.7}
+.vform{max-width:640px}.vform .chk{display:flex;gap:10px;align-items:flex-start}.vform .chk input{width:auto;margin-top:4px}
+label small{opacity:.7}
