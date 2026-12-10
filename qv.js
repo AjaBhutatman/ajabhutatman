@@ -39,6 +39,6 @@ var card=function(t,n,s,c){return '<figure class="vc'+(c||'')+'"><span class="q"
 var L=$('vl');
 if(L)fetch(A.API+'?action=voices&_='+Date.now()).then(function(r){return r.json()}).then(function(j){
   var v=(j&&j.voices)||[];
-    L.innerHTML=v.length?v.map(function(x){return card(esc(x.text),esc(x.name),x.service?esc(x.service):'')}).join(''):card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Service',' ghost');
-}).catch(function(){L.innerHTML=card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Service',' ghost')});
+    L.innerHTML=v.length?v.map(function(x){return card(esc(x.text),esc(x.name),x.service?esc(x.service):'')}).join(''):card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Offering',' ghost');
+}).catch(function(){L.innerHTML=card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Offering',' ghost')});
 })();

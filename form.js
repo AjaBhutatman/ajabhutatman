@@ -150,6 +150,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 
 /* step 2: details (validation kept from the earlier form) */
+/* check that a typed city really exists (OpenStreetMap place search). If the lookup cannot be reached, we do not block the booking. */
+const CITYOK={};
+const cityExists=async()=>{const el=f.querySelector('input[name="City"]');if(!el)return true;
+const cs=$('country').value===NL?val('Country'):$('country').value,ss=$('sState')?($('sState').value===NL?val('State'):$('sState').value):'';const q=[val('City'),ss,cs].filter(Boolean).join(', ');if(CITYOK[q]!==undefined)return CITYOK[q];
+try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q='+encodeURIComponent(q),{signal:c.signal});clearTimeout(t);
+if(!r.ok)return true;const j=await r.json();return CITYOK[q]=Array.isArray(j)&&j.length>0}catch(x){return true}};
 const validateDetails=()=>{
 const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
 if(missing){$('err').textContent='Please fill in all details.';($({dob:'dobD',tob:'tobH'}[missing.id]||missing.id)||missing).focus();return false}
@@ -209,16 +216,16 @@ renderAll();$('next3').disabled=false;
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK)askTerms(null,()=>{go(1);$('err').textContent='Offline sessions need your agreement to the offline terms. Please change your choice or agree to continue.'})};
 const validateSlots=()=>{for(const [i,s] of SEL.entries()){const n=svcOf(s.id).name;
 if(!s.date||!s.time){$('err').textContent='Please choose a date and time for '+n+'.';return false}
-if(s.mode==='Offline'&&s.place.trim().length<8){$('err').textContent='Please tell us where the '+n+' session will take place.';return false}}
+if(s.mode==='Offline'){const pl=s.place.trim();if(pl.length<12||pl.split(/\s+/).length<3||!/\p{L}{3}/u.test(pl)){$('err').textContent='Please share the full address and city where the '+n+' session will take place (house or building, area and city).';return false}}}
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK){$('err').textContent='Please agree to the offline terms to continue.';return false}
 $('err').textContent='';return true};
 
 /* step 4: review and send */
 const showReview=()=>{$('sum').innerHTML=SEL.map(s=>'<div><b>'+svcOf(s.id).name+'</b> · '+modeLabel(s.mode)+'<br>'+fmtDate(s.date)+', '+fmtTime(s.time)+' IST · '+s.dur+' minutes</div>').join('');
 $('offnote').hidden=!SEL.some(s=>s.mode==='Offline');go(4)};
-$('next1').onclick=()=>{if(!selectedIds().length){$('err').textContent='Please choose at least one service.';return}$('err').textContent='';go(2)};
+$('next1').onclick=()=>{if(!selectedIds().length){$('err').textContent='Please choose at least one offering.';return}$('err').textContent='';go(2)};
 $('back2').onclick=()=>go(1);
-$('next2').onclick=()=>{if(validateDetails())enterStep3()};
+$('next2').onclick=async()=>{if(!validateDetails())return;const b=$('next2');b.disabled=true;const t=b.textContent;b.textContent='Checking\u2026';const ok=await cityExists();b.disabled=false;b.textContent=t;if(!ok){$('err').textContent='We could not find this city. Please check the spelling, or choose the nearest larger city.';const ci=f.querySelector('input[name="City"]');if(ci)ci.focus();return}enterStep3()};
 $('back3').onclick=()=>go(2);
 $('next3').onclick=()=>{if(validateSlots())showReview()};
 $('back4').onclick=()=>go(3);
