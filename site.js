@@ -5,3 +5,12 @@ var cur=location.pathname.split('/').pop()||'index.html';
 var html=PAGES.map(function(p){return '<a href="'+p[0]+'"'+(p[0]===cur?' aria-current="page"':'')+'>'+p[1]+'</a>'}).join('');
 var h=document.querySelector('header.top,nav.menu');if(h)h.innerHTML=html;
 })();
+/* Home: keep the Sanskrit line and the menu on one text baseline, whatever fonts the browser loads. */
+(function(){
+var sk=document.querySelector('.sk'),mn=document.querySelector('nav.menu');
+if(!sk||!mn)return;
+function base(el){var p=document.createElement('span');p.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';el.appendChild(p);var y=p.getBoundingClientRect().bottom;el.removeChild(p);return y}
+function fit(){sk.style.marginTop='0px';if(getComputedStyle(sk).position!=='absolute'||getComputedStyle(mn).position!=='absolute')return;var a=base(sk),b=base(mn.querySelector('a')||mn);if(isFinite(a)&&isFinite(b))sk.style.marginTop=(b-a)+'px'}
+fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();

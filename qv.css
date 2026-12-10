@@ -61,8 +61,16 @@ label small{opacity:.7}
 .vleft h2{text-align:left}@media(max-width:899px){.vleft h2{text-align:center}}
 
 .rq{color:#9b2f4a;font-weight:500}
-body.novm::before{display:none!important}
+@media(min-width:900px){body.novm::before{background-position:26% 52%!important}}
 .follow{margin-top:28px}
 .follow h3{margin:0 0 6px;font-size:26px;text-align:left}
-.follow a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.follow a b{font-weight:500}.follow a span{color:var(--deep);font-size:14px;text-align:right;word-break:break-all}
+.follow a{display:flex;align-items:center;gap:14px;padding:12px 6px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.follow a i{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--deep)}
+.follow a i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.follow a b{font-weight:500;font-size:17px;flex:1}
+.follow a em{font-style:normal;color:var(--gold);transition:transform .2s}
+.follow a:hover em{transform:translateX(4px)}
+.follow a:hover i{background:var(--deep);color:#fff}
+.tk-r.faq .follow a{display:flex;align-items:center;gap:14px;padding:12px 6px}
+.tk-r.faq .follow{margin-top:30px}
+.tk-r.faq .follow h3{margin-bottom:10px}
