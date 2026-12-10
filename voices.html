@@ -8,10 +8,10 @@
 <meta property="og:title" content="Voices of Jignasu · Aja Bhūtātman">
 <meta property="og:description" content="Words shared by Jignasu after their sessions with Aja Bhūtātman.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
-<link rel="stylesheet" href="qv.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="qv.css?v=12">
 </head>
-<body>
+<body class="novm">
 <header class="top"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="guidelines.html">Guidelines</a><a href="book.html">Book</a><a href="contact.html" aria-current="page">Contact</a></header>
 <main>
 <div class="vwrap">
@@ -24,11 +24,11 @@
 <section class="sec">
 <h2>Share your experience</h2>
 <form id="vf" novalidate class="vform">
-<label>First name<input id="vn" autocomplete="given-name" maxlength="60"></label>
-<label>Email <small>(kept private, never shown)</small><input id="ve" type="email" autocomplete="email" maxlength="120"></label>
-<label>Session you took <small>(optional)</small><select id="vs"><option value="">Choose</option><option>Tarot Reading</option><option>Reiki Healing</option><option>Crystal Healing</option><option>Crystal Placement</option><option>Energy Check</option></select></label>
-<label>Your words<textarea id="vt" maxlength="1200" rows="5"></textarea></label>
-<label class="chk"><input type="checkbox" id="vc"> I allow my first name and these words to be shown on this website, after Aja approves them.</label>
+<label>First name <b class="rq">*</b><input id="vn" autocomplete="given-name" maxlength="60"></label>
+<label>Email <b class="rq">*</b> <small>(kept private, never shown)</small><input id="ve" type="email" autocomplete="email" maxlength="120"></label>
+<label>Session you took <b class="rq">*</b><select id="vs" required><option value="">Choose a session</option><option>Tarot Reading</option><option>Reiki Healing</option><option>Crystal Healing</option><option>Crystal Placement</option><option>Energy Check</option></select></label>
+<label>Your words <b class="rq">*</b><textarea id="vt" maxlength="1200" rows="5"></textarea></label>
+<label class="chk"><input type="checkbox" id="vc"> <b class="rq">*</b> I allow my first name and these words to be shown on this website, after Aja approves them.</label>
 <input class="hp" name="website" id="vw" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="msg" id="vm" role="status"></p>
 <button class="btn" id="vb" type="submit">Share my words</button>
@@ -41,7 +41,7 @@
 <p class="foot"><span class="c">©</span> Aja Bhūtātman · Ancient wisdom, modern clarity</p>
 </main>
 <script src="config.js"></script>
-<script src="qv.js?v=11"></script>
-<script src="site.js?v=11"></script>
+<script src="qv.js?v=12"></script>
+<script src="site.js?v=12"></script>
 </body>
 </html>

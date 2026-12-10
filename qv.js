@@ -30,10 +30,11 @@ wire($('vf'),$('vb'),$('vm'),$('vd'),function(){
   var n=$('vn').value.trim(),e=$('ve').value.trim(),t=$('vt').value.trim();
   if(n.length<2){$('vn').focus();return 'Please enter your first name.'}
   if(!em.test(e)){$('ve').focus();return 'Please enter a valid email address.'}
+  if(!$('vs').value){$('vs').focus();return 'Please choose the session you took.'}
   if(t.length<15){$('vt').focus();return 'Please share a few words about your experience.'}
   if(!$('vc').checked)return 'Please tick the box to allow us to show your words.';
   return {action:'voice',name:n,email:e,service:$('vs').value,text:t,consent:true,website:$('vw').value};
-},{name:'vn',email:'ve',text:'vt',consent:'vc'});
+},{name:'vn',email:'ve',service:'vs',text:'vt',consent:'vc'});
 var card=function(t,n,s,c){return '<figure class="vc'+(c||'')+'"><span class="q">\u201c</span><blockquote>'+t+'</blockquote><figcaption><b>'+n+'</b>'+(s?'<span>'+s+'</span>':'')+'</figcaption></figure>'};
 var L=$('vl');
 if(L)fetch(A.API+'?action=voices&_='+Date.now()).then(function(r){return r.json()}).then(function(j){

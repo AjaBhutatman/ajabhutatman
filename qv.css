@@ -59,3 +59,10 @@ label small{opacity:.7}
  .vgrid{grid-template-columns:1fr!important}
 }
 .vleft h2{text-align:left}@media(max-width:899px){.vleft h2{text-align:center}}
+
+.rq{color:#9b2f4a;font-weight:500}
+body.novm::before{display:none!important}
+.follow{margin-top:28px}
+.follow h3{margin:0 0 6px;font-size:26px;text-align:left}
+.follow a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.follow a b{font-weight:500}.follow a span{color:var(--deep);font-size:14px;text-align:right;word-break:break-all}
