@@ -34,9 +34,10 @@ wire($('vf'),$('vb'),$('vm'),$('vd'),function(){
   if(!$('vc').checked)return 'Please tick the box to allow us to show your words.';
   return {action:'voice',name:n,email:e,service:$('vs').value,text:t,consent:true,website:$('vw').value};
 },{name:'vn',email:'ve',text:'vt',consent:'vc'});
+var card=function(t,n,s,c){return '<figure class="vc'+(c||'')+'"><span class="q">\u201c</span><blockquote>'+t+'</blockquote><figcaption><b>'+n+'</b>'+(s?'<span>'+s+'</span>':'')+'</figcaption></figure>'};
 var L=$('vl');
 if(L)fetch(A.API+'?action=voices&_='+Date.now()).then(function(r){return r.json()}).then(function(j){
   var v=(j&&j.voices)||[];
-  L.innerHTML=v.length?v.map(function(x){return '<figure class="vc"><blockquote>'+esc(x.text)+'</blockquote><figcaption>'+esc(x.name)+(x.service?' <span>· '+esc(x.service)+'</span>':'')+'</figcaption></figure>'}).join(''):'<p class="msg">Words from our Jignasu will appear here soon.</p>';
-}).catch(function(){L.innerHTML='<p class="msg">Could not load right now. Please try again later.</p>'});
+    L.innerHTML=v.length?v.map(function(x){return card(esc(x.text),esc(x.name),x.service?esc(x.service):'')}).join(''):card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Service',' ghost');
+}).catch(function(){L.innerHTML=card('Kind words from those who have walked this path will appear here, once they are shared and approved.','First name','Service',' ghost')});
 })();

@@ -191,24 +191,3 @@ main{background:transparent!important;border:0!important}
 main{display:flex;flex-direction:column;min-height:calc(100vh - 62px)}
 main>.foot{margin-top:auto;padding-top:50px}
 
-/* Contact (Let's talk) + Voices of Jignasu */
-.talk{display:grid;gap:18px;grid-template-columns:1fr}
-.tk-l{background:#e8def4;border-radius:22px;padding:clamp(18px,4vw,34px)}
-.tk-l h2{margin-top:0}
-.tk-r{padding:clamp(6px,2vw,18px)}
-.tk-r h3{margin:0 0 10px;font-size:24px}
-.tk-r a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.tk-r a b{font-weight:500}.tk-r a span{color:var(--deep);font-size:14px;word-break:break-all;text-align:right}
-@media(min-width:800px){.talk{grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}}
-.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
-.msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.msg.bad{color:#9b2f4a}
-.done{background:#fff;border-radius:16px;padding:16px;text-align:center;margin-top:14px}
-.lead{margin-top:0}
-.vgrid{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:700px){.vgrid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1200px){.vgrid{grid-template-columns:repeat(3,1fr)}}
-.vc{margin:0;background:#fff;border:1px solid var(--lav);border-radius:18px;padding:18px}
-.vc blockquote{margin:0 0 10px;font-style:italic;font-size:18px;line-height:1.5}
-.vc figcaption{font-size:14px;color:var(--gold)}.vc figcaption span{color:var(--ink);opacity:.7}
-.vform{max-width:640px}.vform .chk{display:flex;gap:10px;align-items:flex-start}.vform .chk input{width:auto;margin-top:4px}
-label small{opacity:.7}
