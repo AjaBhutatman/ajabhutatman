@@ -77,3 +77,11 @@ label small{opacity:.7}
 .tk-r.faq .follow a{display:flex;align-items:center;gap:14px;padding:12px 6px}
 .tk-r.faq .follow{margin-top:30px}
 .tk-r.faq .follow h3{margin-bottom:10px}
+/* time of birth: plain Hour / Minute / AM-PM boxes, no clock face */
+.clkb,.clk{display:none!important}
+.tob3{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tob3 select{width:100%;min-width:0;font-size:17px;padding:14px 12px}
+.by{display:block;margin-top:8px;font-style:normal;font-size:14px;letter-spacing:.06em;color:var(--gold)}
+.ah{margin:26px 0 4px;font-size:26px}
+.abtn{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.abtn .btn{width:auto;padding:12px 20px;display:inline-block;text-decoration:none}

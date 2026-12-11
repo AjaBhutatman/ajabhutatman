@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your path · Aja Bhūtātman</title>
+<meta name="description" content="About Aja Bhūtātman: tarot readings and healing guidance, ancient wisdom shared with modern clarity.">
+<meta property="og:title" content="Find your path · Aja Bhūtātman">
+<meta property="og:description" content="About Aja Bhūtātman: tarot readings and healing guidance, ancient wisdom shared with modern clarity.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="qv.css?v=17">
+<style>
+.qz{max-width:640px;margin:0 auto}
+.qz .prog{display:flex;gap:6px;justify-content:center;margin:6px 0 18px}
+.qz .prog i{width:34px;height:4px;border-radius:4px;background:#e1d6ef}
+.qz .prog i.on{background:var(--gold,#a9833d)}
+.qz h3.qq{font-size:26px;text-align:center;margin:0 0 16px;line-height:1.25}
+.qz .opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:15px 18px;margin:0 0 10px;border:1px solid #d9cbea;border-radius:16px;background:#fff;color:inherit;cursor:pointer;transition:.15s}
+.qz .opt:hover,.qz .opt:focus-visible{background:#f1eaf9;border-color:#a98fcf;outline:0}
+.qz .sub{text-align:center;opacity:.8;margin:0 0 14px}
+.qz .res{border:1px solid #d9cbea;border-radius:18px;background:#fff;padding:18px;margin:0 0 14px}
+.qz .res.top{border-color:#a9833d;box-shadow:0 6px 20px rgba(122,85,163,.12)}
+.qz .res h3{margin:0 0 4px;font-size:24px}
+.qz .res .tg{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#a9833d;margin-bottom:6px}
+.qz .res .btn,.qz .res a.btn{color:#fff!important;display:inline-block;width:auto;padding:11px 20px;text-decoration:none;margin-top:8px}
+.qz .fine{font-size:13px;opacity:.75;text-align:center;margin-top:18px}
+.qz .again{display:block;margin:12px auto 0;background:none;border:0;font:inherit;text-decoration:underline;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">Home</a><a href="about.html" >About</a><a href="services.html">Offerings</a><a href="guidelines.html">Guidelines</a><a href="book.html">Book</a><a href="contact.html">Contact</a></header>
+<main>
+<section class="sec">
+<h2>Find Your Path</h2>
+<p class="sub" style="text-align:center">Four gentle questions, no right or wrong answers. Nothing is stored or sent.</p>
+<div class="qz" id="qz" aria-live="polite"></div>
+</section>
+<p class="foot"><span class="c">&copy;</span> Aja Bhūtātman · Ancient wisdom, modern clarity</p>
+</main>
+<script>
+(function(){
+var O={
+tarot:{n:'Tarot Reading',t:'Clarity for a decision',d:'A calm, honest look at your present energy and the paths in front of you, so you can choose your next step with confidence. It is reflection, not a prediction of fate.'},
+energy:{n:'Energy Check',t:'A gentle place to begin',d:'A quiet check of where your energy feels stagnant, drained or overwhelmed, so you know what needs care right now.',id:'energy-check'},
+reiki:{n:'Reiki Healing',t:'Rest and receive',d:'A calm, hands-light session to help you unwind, settle a busy mind and return to balance.'},
+crystal:{n:'Crystal Healing',t:'Release heaviness',d:'Gentle energetic support with the grounding presence of crystals, to help you let go of heaviness and feel centred again.',id:'crystal-healing'},
+place:{n:'Crystal Placement',t:'Calm and balance',d:'Crystals placed with intention to bring calm, steadiness and balance.',id:'crystal-placement'}};
+O.tarot.id='tarot';O.reiki.id='reiki';
+var Q=[
+{q:'What is on your heart right now?',a:[
+['A decision or crossroads',{tarot:3}],
+['I feel heavy, drained or tired',{energy:2,reiki:2,crystal:1}],
+['My mind is noisy and will not settle',{reiki:3,crystal:1}],
+['I want more calm and balance in my life',{place:3,crystal:1}],
+['I am not sure, just curious',{energy:3,tarot:1}]]},
+{q:'What would you most like to leave with?',a:[
+['Clarity about my next step',{tarot:3}],
+['Deep calm and rest',{reiki:3,place:1}],
+['Awareness of what my energy needs',{energy:3}],
+['Feeling lighter and grounded',{crystal:3,place:1}]]},
+{q:'Which feels closer to you today?',a:[
+['I would like to talk it through and look at possibilities',{tarot:3}],
+['I would like to simply rest and receive',{reiki:2,crystal:2,place:1}],
+['I would like a gentle check before deciding anything',{energy:3}]]},
+{q:'How would you like to meet?',a:[
+['Online, on Zoom',{_online:1,tarot:2}],
+['In person',{_online:0,reiki:1,crystal:1,place:1,energy:1}],
+['Either is fine',{_online:0}]]}];
+var i=0,S,on,box=document.getElementById('qz');
+function start(){i=0;S={tarot:0,energy:0,reiki:0,crystal:0,place:0};on=0;show()}
+function prog(){var h='<div class="prog" aria-hidden="true">';for(var k=0;k<Q.length;k++)h+='<i'+(k<=i?' class="on"':'')+'></i>';return h+'</div>'}
+function show(){var q=Q[i],h=prog()+'<h3 class="qq">'+q.q+'</h3>';
+q.a.forEach(function(a,k){h+='<button type="button" class="opt" data-k="'+k+'">'+a[0]+'</button>'});
+box.innerHTML=h;
+box.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var w=Q[i].a[+b.dataset.k][1];for(var x in w){if(x==='_online')on=on||w[x];else S[x]+=w[x]}
+i++;if(i<Q.length)show();else done()}})}
+function done(){var k=Object.keys(S).sort(function(a,b){return S[b]-S[a]});
+var pick=on?['tarot']:k.slice(0,2);
+var h='<h3 class="qq">Offerings that may suit you</h3><p class="sub">Based on what you shared, here is where you might begin.</p>';
+pick.forEach(function(x,n){var o=O[x];h+='<div class="res'+(n?'':' top')+'"><div class="tg">'+(n?'Also may help':'Best match')+' &middot; '+o.t+'</div><h3>'+o.n+'</h3><p>'+o.d+'</p><a class="btn" href="book.html?service='+o.id+'">Book '+o.n+'</a></div>'});
+if(on)h+='<p class="sub">Online sessions are available for Tarot Reading. Our healing offerings are in person.</p>';
+h+='<button type="button" class="again" id="ag">Start again</button><p class="fine">This is a gentle guide for reflection, not a diagnosis. Tarot and energy work do not replace medical, legal or financial advice or care.</p>';
+box.innerHTML=h;document.getElementById('ag').onclick=start}
+start()})();
+</script>
+<script src="site.js?v=17"></script>
+</body>
+</html>
