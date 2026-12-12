@@ -22,13 +22,21 @@ const val=n=>{const e=[...f.querySelectorAll('[name="'+n+'"]')].find(x=>x.value!
 const curC=()=>findC($('country').value===NL?val('Country'):$('country').value);
 const list=(id,l)=>'<datalist id="'+id+'">'+l.map(x=>'<option value="'+x.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">').join('')+'</datalist>';
 const extra=(box,name,label,hint,dl)=>{$(box).innerHTML='<label>'+label+' *'+(dl?text(name,hint).replace('<input','<input list="dl'+box+'" autocomplete="off"')+list('dl'+box,dl):text(name,hint))+'</label>';return $(box).querySelector('input')};
+/* city suggestions (OpenStreetMap), limited to the chosen country and state; the visitor can always type their own city */
+const qa=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const cityAC=inp=>{if(!inp)return inp;let dl=document.getElementById('dlcity');if(!dl){dl=document.createElement('datalist');dl.id='dlcity';document.body.appendChild(dl)}
+inp.setAttribute('list','dlcity');inp.setAttribute('autocomplete','off');let tm,n=0;
+inp.addEventListener('input',()=>{clearTimeout(tm);const v=inp.value.trim();if(v.length<3){dl.innerHTML='';return}
+tm=setTimeout(async()=>{const my=++n,cs=$('country').value===NL?val('Country'):$('country').value,ss=$('sState')?($('sState').value===NL?val('State'):$('sState').value):'';
+try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&featuretype=settlement&accept-language=en&q='+encodeURIComponent([v,ss,cs].filter(Boolean).join(', ')));if(!r.ok||my!==n)return;const a=await r.json(),seen={};
+dl.innerHTML=a.map(x=>{const d=x.address||{},nm=d.city||d.town||d.village||d.municipality||d.hamlet||x.name,reg=d.state||d.county||'';if(!nm||seen[nm+reg])return'';seen[nm+reg]=1;return'<option value="'+qa(nm)+'" label="'+qa(nm+(reg?', '+reg:''))+'">'}).join('')}catch(e){}},450)});return inp};
 const cityFor=()=>{$('otherbox').innerHTML='';$('stother').innerHTML='';const st=$('sState'),g=G[$('country').value];
 if(st&&!st.value){$('citybox').innerHTML=pick('City',[]);return}
 if(st&&st.value===NL){const c=curC();extra('stother','State','Type your state or province','Your state',c?c[1]:[]).focus()}
 const l=g&&st&&g[st.value];
-if(!l||!l.length){$('citybox').innerHTML=text('City','Type your city');return}
+if(!l||!l.length){$('citybox').innerHTML=text('City','Start typing your city');cityAC($('citybox').querySelector('input'));return}
 $('citybox').innerHTML=pick('City',l.concat('Other city'));
-$('sCity').onchange=()=>{$('otherbox').innerHTML='';if($('sCity').value==='Other city')extra('otherbox','City','Enter your city name','Your city').focus()}};
+$('sCity').onchange=()=>{$('otherbox').innerHTML='';if($('sCity').value==='Other city')cityAC(extra('otherbox','City','Enter your city name','Your city')).focus()}};
 const setStates=l=>{$('stbox').innerHTML=l?pick('State',l):text('State','Type your state or province');if(l)$('sState').onchange=cityFor;cityFor()};
 const stateFor=()=>{$('cbox').innerHTML='';const v=$('country').value;
 if(v===NL){const i=extra('cbox','Country','Type your country name','Start typing',W.map(w=>w[0][0]));$('stbox').innerHTML=pick('State',[]);$('sState').onchange=cityFor;cityFor();
@@ -176,7 +184,10 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim())){$('err').text
 $('err').textContent='';return true};
 
 /* step 3: one card per service, slots come from the booking sheet */
-const loadSlots=async()=>{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots;OLDAPI=!(j.v>=2)};
+let SLOTT=0,SLOTP=null;
+const loadSlots=()=>{if(SLOTP)return SLOTP;SLOTP=(async()=>{try{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots;OLDAPI=!(j.v>=2);SLOTT=Date.now()}finally{SLOTP=null}})();return SLOTP};
+const freshSlots=()=>SLOTS&&Date.now()-SLOTT<45000?Promise.resolve():loadSlots();
+loadSlots().catch(()=>{});
 const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
 const datesFor=s=>Object.keys((SLOTS&&SLOTS[s.mode+'-'+s.dur])||{}).filter(d=>SLOTS[s.mode+'-'+s.dur][d].length).sort();
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -212,8 +223,8 @@ $('cards').addEventListener('input',e=>{if(e.target.dataset.f==='place'){const c
 $('cards').addEventListener('click',e=>{const n=e.target.closest('button[data-cal]');if(n){const c=n.closest('.scard'),s=SEL[+c.dataset.i],[y,m]=s.vm.split('-').map(Number),t=new Date(Date.UTC(y,m-1+(+n.dataset.cal),1));s.vm=t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0');renderAll();return}
 const dd=e.target.closest('button[data-d]');if(dd){const c=dd.closest('.scard'),s=SEL[+c.dataset.i];s.date=dd.dataset.d;s.time='';renderAll();return}
 const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
-const enterStep3=async()=>{buildSel();go(3);$('cards').innerHTML='<p class="info">Loading open times…</p>';$('next3').disabled=true;
-try{await loadSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or '+REACH+'.</p>';return}
+const enterStep3=async()=>{buildSel();go(3);$('cards').innerHTML='<p class="info">Finding open times for you…</p>';$('next3').disabled=true;
+try{await freshSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or '+REACH+'.</p>';return}
 renderAll();$('next3').disabled=false;
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK)askTerms(null,()=>{go(1);$('err').textContent='Offline sessions need your agreement to the offline terms. Please change your choice or agree to continue.'})};
 const validateSlots=()=>{for(const [i,s] of SEL.entries()){const n=svcOf(s.id).name;
