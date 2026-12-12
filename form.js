@@ -204,12 +204,12 @@ h+=v.modes.length>1?'<div class="seg" role="radiogroup" aria-label="Session type
 h+=v.durations.length>1?'<label>Duration<select data-f="dur">'+v.durations.map(d=>'<option value="'+d+'"'+(s.dur===d?' selected':'')+'>'+d+' minutes</option>').join('')+'</select></label>':'<p class="info">'+s.dur+' minutes</p>';
 if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon, or '+REACH+'.</p>';
 else h+=calHtml(s,i,ds)+'<div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
-if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a quiet, peaceful space, free from crowds. Travel and other expenses are kindly borne by the jignasu.</p>';
+if(s.mode==='Offline')h+='<div class="offp"><label>In which city will the session take place? *<input data-f="pcity" maxlength="60" autocomplete="off" placeholder="City" value="'+qa(s.pcity||'')+'"></label><label>What kind of place is it? *<select data-f="ptype"><option value="">Select</option>'+['Home','Office','Other'].map(o=>'<option'+(s.ptype===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>'+(s.ptype==='Other'?'<label>Please tell us the kind of place *<input data-f="pother" maxlength="60" placeholder="e.g. Studio, friend\'s home, garden" value="'+qa(s.pother||'')+'"></label>':'')+'<label>Full address *<textarea data-f="paddr" maxlength="250" placeholder="House or building, street, area, landmark">'+esc(s.paddr||'')+'</textarea></label></div><p class="info">Please arrange a quiet, peaceful space, free from crowds. Travel and other expenses are kindly borne by the jignasu.</p>';
 return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
 if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
 box.innerHTML=s.date?[['Morning',t=>t<'12:00'],['Afternoon',t=>t>='12:00'&&t<'17:00'],['Evening',t=>t>='17:00']].map(([nm,fn])=>{const g=list.filter(fn);return g.length?'<div class="tg"><h4>'+nm+'</h4><div class="tgrid">'+g.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join('')+'</div></div>':''}).join(''):'<span class="info">Choose a date to see times.</span>'};
-const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please '+REACH+'.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
+const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please '+REACH+'.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i));$('cards').querySelectorAll('input[data-f=pcity]').forEach(cityAC)};
 const refreshTimes=()=>SEL.forEach((s,i)=>renderTimes(i));
 const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.returnValue==='yes'?(OFFLINE_OK=true,yes&&yes()):(no&&no());d.showModal()};
 $('tcYes').onclick=()=>$('tc').close('yes');$('tcNo').onclick=()=>$('tc').close('no');
@@ -217,9 +217,11 @@ $('cards').addEventListener('change',e=>{const c=e.target.closest('.scard');if(!
 if(e.target.type==='radio'){const m=e.target.value;if(m===s.mode)return;
 const apply=()=>{s.mode=m;s.date='';s.time='';renderAll()};
 if(m==='Offline'&&!OFFLINE_OK){askTerms(apply,()=>renderAll())}else apply();return}
+if(e.target.dataset.f==='ptype'){s.ptype=e.target.value;if(s.ptype!=='Other')s.pother='';renderAll();return}
 if(e.target.dataset.f==='dur'){s.dur=+e.target.value;s.date='';s.time='';renderAll()}
 if(e.target.dataset.f==='date'){s.date=e.target.value;s.time='';renderTimes(i)}});
-$('cards').addEventListener('input',e=>{if(e.target.dataset.f==='place'){const c=e.target.closest('.scard');SEL[+c.dataset.i].place=e.target.value}});
+const compose=s=>{s.place=[(s.ptype==='Other'?s.pother:s.ptype)||'',s.paddr||'',s.pcity||''].map(x=>String(x).trim()).filter(Boolean).join(', ')};
+$('cards').addEventListener('input',e=>{const k=e.target.dataset.f;if(['pcity','pother','paddr'].includes(k)){const s=SEL[+e.target.closest('.scard').dataset.i];s[k]=e.target.value;compose(s)}});
 $('cards').addEventListener('click',e=>{const n=e.target.closest('button[data-cal]');if(n){const c=n.closest('.scard'),s=SEL[+c.dataset.i],[y,m]=s.vm.split('-').map(Number),t=new Date(Date.UTC(y,m-1+(+n.dataset.cal),1));s.vm=t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0');renderAll();return}
 const dd=e.target.closest('button[data-d]');if(dd){const c=dd.closest('.scard'),s=SEL[+c.dataset.i];s.date=dd.dataset.d;s.time='';renderAll();return}
 const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
@@ -229,7 +231,11 @@ renderAll();$('next3').disabled=false;
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK)askTerms(null,()=>{go(1);$('err').textContent='Offline sessions need your agreement to the offline terms. Please change your choice or agree to continue.'})};
 const validateSlots=()=>{for(const [i,s] of SEL.entries()){const n=svcOf(s.id).name;
 if(!s.date||!s.time){$('err').textContent='Please choose a date and time for '+n+'.';return false}
-if(s.mode==='Offline'){const pl=s.place.trim();if(pl.length<12||pl.split(/\s+/).length<3||!/\p{L}{3}/u.test(pl)){$('err').textContent='Please share the full address and city where the '+n+' session will take place (house or building, area and city).';return false}}}
+if(s.mode==='Offline'){const bad=m=>{$('err').textContent=m;return false};
+if(!/^[\p{L}\p{M} .'()-]{2,60}$/u.test((s.pcity||'').trim()))return bad('Please tell us the city where the '+n+' session will take place.');
+if(!s.ptype)return bad('Please choose the kind of place for the '+n+' session: Home, Office or Other.');
+if(s.ptype==='Other'&&!/\p{L}{3}/u.test(s.pother||''))return bad('Please tell us what kind of place it is for the '+n+' session.');
+const ad=(s.paddr||'').trim();if(ad.length<10||ad.split(/\s+/).length<3||!/\p{L}{3}/u.test(ad))return bad('Please share the full address for the '+n+' session (house or building, street, area).')}}
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK){$('err').textContent='Please agree to the offline terms to continue.';return false}
 $('err').textContent='';return true};
 

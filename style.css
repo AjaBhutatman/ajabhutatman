@@ -218,3 +218,4 @@ ol.steps li.done::after{border-top:2px solid #b88f3c}
 #clk,#clkBtn{display:none!important}
 .tob3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
 .tob3 select{width:100%;min-width:0;margin:0;font-size:18px;padding:14px 10px;min-height:52px}
+.offp{display:grid;gap:12px;margin:10px 0}
