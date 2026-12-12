@@ -1,6 +1,8 @@
 /* Booking form: details, birth place, signs and phone rules kept from the earlier single page.
    New: service choice, per-service slots from the booking sheet, offline terms, payment hand-off. */
 const $=i=>document.getElementById(i),f=$('f');
+const AJA=window.AJA||{};
+const REACH='<a href="mailto:'+AJA.EMAIL+'">email us</a> or <a href="https://wa.me/'+AJA.WHATSAPP+'" target="_blank" rel="noopener">message us on WhatsApp</a>';
 const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const fail=(id,t)=>{$('err').textContent=t;const e=$({dob:'dobD',tob:'tobH'}[id]||id);if(e)e.focus()};
 const esc=t=>t.replace(/&/g,'&amp;');
@@ -189,14 +191,14 @@ h+='</div><p class="calsel">'+(s.date?'Selected: '+fmtDate(s.date):'Tap a highli
 const cardHtml=(s,i)=>{const v=svcOf(s.id),ds=datesFor(s);let h='<div class="scard" data-i="'+i+'"><h3>'+v.name+'</h3>';
 h+=v.modes.length>1?'<div class="seg" role="radiogroup" aria-label="Session type">'+v.modes.map(m=>'<label><input type="radio" name="mode'+i+'" value="'+m+'"'+(s.mode===m?' checked':'')+'> '+modeLabel(m)+'</label>').join('')+'</div>':'<p class="info"><span class="pill">'+modeLabel(s.mode)+'</span></p>';
 h+=v.durations.length>1?'<label>Duration<select data-f="dur">'+v.durations.map(d=>'<option value="'+d+'"'+(s.dur===d?' selected':'')+'>'+d+' minutes</option>').join('')+'</select></label>':'<p class="info">'+s.dur+' minutes</p>';
-if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon or message us on WhatsApp.</p>';
+if(!ds.length)h+='<p class="info">No open times right now for this choice. Please check again soon, or '+REACH+'.</p>';
 else h+=calHtml(s,i,ds)+'<div class="times" id="t'+i+'"></div><small class="sm">All times are India time (IST).</small>';
 if(s.mode==='Offline')h+='<label>Where will the session take place? (address and city) *<textarea data-f="place" maxlength="300" placeholder="Please share the place you have arranged for the session">'+esc(s.place)+'</textarea></label><p class="info">Please arrange a quiet, peaceful space, free from crowds. Travel and other expenses are kindly borne by the jignasu.</p>';
 return h+'</div>'};
 const renderTimes=i=>{const s=SEL[i],box=$('t'+i);if(!box)return;const list=((SLOTS[s.mode+'-'+s.dur]||{})[s.date])||[];
 if(s.time&&s.date&&SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash(s,o)))s.time='';
 box.innerHTML=s.date?[['Morning',t=>t<'12:00'],['Afternoon',t=>t>='12:00'&&t<'17:00'],['Evening',t=>t>='17:00']].map(([nm,fn])=>{const g=list.filter(fn);return g.length?'<div class="tg"><h4>'+nm+'</h4><div class="tgrid">'+g.map(t=>{const bad=SEL.some((o,j)=>j!==i&&o.date&&o.time&&clash({...s,time:t},o));return '<button type="button" data-t="'+t+'"'+(bad?' disabled':'')+' aria-pressed="'+(s.time===t)+'">'+fmtTime(t)+'</button>'}).join('')+'</div></div>':''}).join(''):'<span class="info">Choose a date to see times.</span>'};
-const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please message us on WhatsApp.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
+const renderAll=()=>{$('cards').innerHTML=(OLDAPI?'<p class="note">Availability is being refreshed. If you cannot see your preferred date, please '+REACH+'.</p>':'')+SEL.map(cardHtml).join('');SEL.forEach((s,i)=>renderTimes(i))};
 const refreshTimes=()=>SEL.forEach((s,i)=>renderTimes(i));
 const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.returnValue==='yes'?(OFFLINE_OK=true,yes&&yes()):(no&&no());d.showModal()};
 $('tcYes').onclick=()=>$('tc').close('yes');$('tcNo').onclick=()=>$('tc').close('no');
@@ -211,7 +213,7 @@ $('cards').addEventListener('click',e=>{const n=e.target.closest('button[data-ca
 const dd=e.target.closest('button[data-d]');if(dd){const c=dd.closest('.scard'),s=SEL[+c.dataset.i];s.date=dd.dataset.d;s.time='';renderAll();return}
 const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.closest('.scard').dataset.i;SEL[i].time=b.dataset.t;refreshTimes()});
 const enterStep3=async()=>{buildSel();go(3);$('cards').innerHTML='<p class="info">Loading open times…</p>';$('next3').disabled=true;
-try{await loadSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or message us on WhatsApp.</p>';return}
+try{await loadSlots()}catch(x){$('cards').innerHTML='<p class="info">We could not load the open times. Please try again in a moment, or '+REACH+'.</p>';return}
 renderAll();$('next3').disabled=false;
 if(SEL.some(s=>s.mode==='Offline')&&!OFFLINE_OK)askTerms(null,()=>{go(1);$('err').textContent='Offline sessions need your agreement to the offline terms. Please change your choice or agree to continue.'})};
 const validateSlots=()=>{for(const [i,s] of SEL.entries()){const n=svcOf(s.id).name;
@@ -245,6 +247,6 @@ if(j.ok){location.href='pay.html?id='+encodeURIComponent(j.id)+'&pdf=1';return}
 if(j.error==='slot_taken'){SLOTS=null;$('err').textContent='';try{await loadSlots()}catch(x){}
 const bad=(j.taken||[]);SEL.forEach((s,i)=>{if(bad.includes(i)){s.date='';s.time=''}});renderAll();go(3);
 $('err').textContent='Sorry, a time you chose was just taken by someone else. Please choose another time.';}
-else $('err').textContent=j.message||'We could not send your booking. Please try again or message us on WhatsApp.'}
-catch(x){$('err').textContent='We could not send your booking. Please check your internet and try again, or message us on WhatsApp.'}
+else $('err').innerHTML=(j.message?String(j.message).replace(/</g,'&lt;'):'We could not send your booking. Please try again, or '+REACH+'.')}
+catch(x){$('err').innerHTML='We could not send your booking. Please check your internet and try again, or '+REACH+'.'}
 SENDING=false;btn.disabled=false;btn.textContent='Submit booking request'};

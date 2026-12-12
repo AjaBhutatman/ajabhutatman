@@ -213,3 +213,8 @@ ol.steps li.done::after{border-top:2px solid #b88f3c}
 .top .brand img{width:48px;height:48px;display:block}
 @media(max-width:760px){.top .brand{flex:1 0 100%;margin:0 0 4px;justify-content:flex-start}}
 .top{align-items:center}
+
+/* time of birth: three big boxes, no clock */
+#clk,#clkBtn{display:none!important}
+.tob3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.tob3 select{width:100%;min-width:0;margin:0;font-size:18px;padding:14px 10px;min-height:52px}
