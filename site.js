@@ -3,7 +3,7 @@
 var PAGES=[['index.html','Home'],['about.html','About'],['services.html','Offerings'],['guidelines.html','Guidelines'],['book.html','Book'],['voices.html','Voices of Jignasu'],['contact.html','Contact']];
 var cur=location.pathname.split('/').pop()||'index.html';
 var html=PAGES.map(function(p){return '<a href="'+p[0]+'"'+(p[0]===cur?' aria-current="page"':'')+'>'+p[1]+'</a>'}).join('');
-var h=document.querySelector('header.top,nav.menu');if(h)h.innerHTML=html;
+var h=document.querySelector('header.top,nav.menu');var brand=(h&&h.matches('header.top'))?'<a class="brand" href="index.html" aria-label="Aja Bhūtātman, home"><img src="home-logo.png" alt="" width="48" height="48"><span>Aja Bhūtātman</span></a>':'';if(h)h.innerHTML=brand+html;
 })();
 /* Home: keep the Sanskrit line and the menu on one text baseline, whatever fonts the browser loads. */
 (function(){

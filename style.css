@@ -206,3 +206,10 @@ ol.steps li.on .lit,ol.steps li.done .lit{opacity:1}
 ol.steps li.on .rim{stroke:#a9833d;stroke-width:1.8}
 ol.steps li.on .mn{filter:drop-shadow(0 0 5px rgba(184,143,60,.55))}
 ol.steps li.done::after{border-top:2px solid #b88f3c}
+
+/* brand (logo + name) at the top-left of every inner page */
+.top .brand{display:flex;align-items:center;gap:10px;padding:0 4px;margin-right:auto;font:600 24px 'Cormorant Garamond',serif;color:var(--deep);flex:0 0 auto}
+.top .brand:hover{background:none}
+.top .brand img{width:48px;height:48px;display:block}
+@media(max-width:760px){.top .brand{flex:1 0 100%;margin:0 0 4px;justify-content:flex-start}}
+.top{align-items:center}
