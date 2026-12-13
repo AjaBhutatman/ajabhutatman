@@ -93,7 +93,7 @@ dialog h2{text-align:left;font-size:26px}
 .hold{font-weight:500;color:var(--deep)}
 .qr[hidden],[hidden]{display:none!important}
 
-body::before{content:"";position:fixed;inset:0;background:url(watermark.png) center/min(70vw,520px) no-repeat;opacity:.025;pointer-events:none;z-index:50}
+body::before{content:"";position:fixed;inset:0;background:url(watermark.png) center/min(70vw,520px) no-repeat;opacity:.01;pointer-events:none;z-index:50}
 main,.top{position:relative;z-index:1}
 
 .cal{margin:12px 0 4px;max-width:360px}
