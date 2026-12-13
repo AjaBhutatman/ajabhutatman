@@ -63,7 +63,7 @@ label small{opacity:.7}
 .rq{color:#9b2f4a;font-weight:500}
 @media(min-width:900px){body.novm::before{display:none!important}
  .vleft{position:relative}
- .vleft::before{content:"";display:block;position:sticky;top:calc(50vh - 220px);height:440px;margin-bottom:-440px;background:url(watermark.png) center/min(100%,440px) no-repeat;opacity:.08;pointer-events:none;z-index:0}
+ .vleft::before{content:"";display:block;position:sticky;top:calc(50vh - 220px);height:440px;margin-bottom:-440px;background:url(watermark.png) center/min(100%,440px) no-repeat;opacity:.035;pointer-events:none;z-index:0}
  .vleft>*{position:relative;z-index:1}}
 .follow{margin-top:28px}
 .follow h3{margin:0 0 6px;font-size:26px;text-align:left}
