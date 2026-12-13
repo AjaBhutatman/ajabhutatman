@@ -168,13 +168,14 @@ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
 const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q='+encodeURIComponent(q),{signal:c.signal});clearTimeout(t);
 if(!r.ok)return true;const j=await r.json();return CITYOK[q]=Array.isArray(j)&&j.length>0}catch(x){return true}};
 const forWho=()=>(f.querySelector('input[name="forWhom"]:checked')||{}).value||'Myself';
-const syncWho=()=>{const o=forWho()==='Someone else';$('bkbox').hidden=!o;$('nmlab').textContent=o?'Their name *':'Name *';$('booker').required=o;$('rel').required=o;if(!o){$('booker').value='';$('rel').value=''}};
+const syncWho=()=>{const o=forWho()==='Someone else';$('bkbox').hidden=!o;$('nmlab').textContent=o?'Their name *':'Name *';$('booker').required=o;$('rel').required=o;if(!o){$('booker').value='';$('rel').value=''}const ot=o&&$('rel').value==='Other';$('relOtherBox').hidden=!ot;$('relOther').required=ot;if(!ot)$('relOther').value=''};
+$('rel').addEventListener('change',syncWho);
 f.querySelectorAll('input[name="forWhom"]').forEach(x=>x.addEventListener('change',syncWho));syncWho();
 const validateDetails=()=>{
 const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
 if(missing){$('err').textContent='Please fill in all details.';($({dob:'dobD',tob:'tobH'}[missing.id]||missing.id)||missing).focus();return false}
 const q=n=>f.elements[n].value.trim();
-if(forWho()==='Someone else'){if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test($('booker').value.trim())){$('booker').focus();$('err').textContent='Please enter your own name (letters only, at least 2).';return false}if(!$('rel').value){$('rel').focus();$('err').textContent='Please choose their relationship to you.';return false}}
+if(forWho()==='Someone else'){if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test($('booker').value.trim())){$('booker').focus();$('err').textContent='Please enter your own name (letters only, at least 2).';return false}if(!$('rel').value){$('rel').focus();$('err').textContent='Please choose their relationship to you.';return false}if($('rel').value==='Other'&&!/^[\p{L}\p{M} .'\/-]{2,40}$/u.test($('relOther').value.trim())){$('relOther').focus();$('err').textContent='Please type the relationship (letters only).';return false}}
 if(!/^[\p{L}\p{M} .'-]{2,60}$/u.test(q('Name'))){f.elements['Name'].focus();$('err').textContent='Please enter a valid name (letters only, at least 2).';return false}
 updateDob();if(!$('dob').value||$('dob').value<$('dob').min||$('dob').value>$('dob').max){fail('dob','You must be at least '+minAge()+' years old to book. Please check your date of birth.');return false}
 if(!pobFind($('pob').value)){fail('pob','Please choose your birth place from the suggestions (pick the nearest big city if yours is not listed).');return false}
@@ -258,7 +259,7 @@ if(!$('ok').checked){$('err').textContent='Please tick the agreement box.';retur
 if(!$('ok2').checked){$('err').textContent='Please tick the permission box to download the guidelines PDF.';return}
 if(!validateDetails()||!validateSlots())return;
 calc();const q=n=>f.elements[n].value.trim(),r=rule(),n=$('phone').value;
-const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),relationship:forWho()==='Someone else'?$('rel').value:'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
+const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),relationship:forWho()==='Someone else'?($('rel').value==='Other'?$('relOther').value.trim():$('rel').value):'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
 signs:SGOUT||[],country:val('Country'),state:val('State'),city:val('City'),area:q('Area'),questionArea:selectedIds().includes('tarot')?val('Question area'):'',
 cityCheck:f.querySelector('input[name="City"]')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([val('City'),val('State'),val('Country')].join(', ')):'',
 pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,place:s.mode==='Offline'?s.place.trim():''}))};
