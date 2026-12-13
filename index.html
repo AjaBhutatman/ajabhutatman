@@ -209,6 +209,14 @@ footer .inf svg path{stroke-width:1.6}
  .sanct .tag{font-size:13px;padding:8px 14px}
 }
 @media(prefers-reduced-motion:reduce){.sl{transition:none}}
+/* update 24: artwork slides with gradient */
+.s1{background:linear-gradient(160deg,#a79fd6 0%,#c3bde3 55%,#ddd8f1 100%)!important;--v:195,189,227}
+.s2{background:linear-gradient(160deg,#d3bbe8 0%,#e6d6f2 55%,#f6eefb 100%)!important;--v:226,208,240}
+.s3{background:linear-gradient(160deg,#e3b0c6 0%,#efcbd9 55%,#f8e5ec 100%)!important;--v:240,205,218}
+.s4{background:linear-gradient(160deg,#a3bca0 0%,#c4d6c0 55%,#e0ebdb 100%)!important;--v:196,214,192}
+.sl:after{content:"";position:absolute;inset:0;z-index:0;background:url(home-art-m.webp) 58% center/cover no-repeat;opacity:.95;pointer-events:none}
+@media(min-width:700px){.sl:after{background-image:url(home-art.webp)}}
+.sl:before{z-index:1;background:linear-gradient(90deg,rgba(var(--v),.78) 0%,rgba(var(--v),.55) 38%,rgba(var(--v),0) 80%)!important;box-shadow:inset 0 -140px 120px -60px rgba(60,30,90,.18)}
 </style>
 </head>
 <body>
@@ -223,28 +231,24 @@ footer .inf svg path{stroke-width:1.6}
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured offerings">
  <article class="sl s1 on" aria-roledescription="slide">
-  <img class="art" src="home-hero-lace.jpg" alt="">
   <div class="tx"><div class="kick">01 / Intuitive Tarot Reading</div>
    <h1>Ancient wisdom,<br>modern clarity</h1>
    <p>A reflective mirror for your soul—uncovering hidden patterns and bringing grounded perspective to life’s crossroads.</p>
    <a class="sk more" href="services.html">Anviṣyatām</a></div>
  </article>
  <article class="sl s2" aria-roledescription="slide">
-  <img class="art" src="meditation.png" alt="">
   <div class="tx"><div class="kick">02 / Energy Check &amp; Healing</div>
    <h1>Release what<br>feels heavy</h1>
    <p>Gentle reiki and an energy check to help you feel lighter, calmer and more like yourself.</p>
    <a class="sk more" href="services.html">Anviṣyatām</a></div>
  </article>
  <article class="sl s3" aria-roledescription="slide">
-  <img class="art" src="lotus-gold.png" alt="">
   <div class="tx"><div class="kick">03 / Crystal Guidance</div>
    <h1>Grounded in stone,<br>guided by intention</h1>
    <p>Crystal healing and crystal placement, chosen with care for what you are moving through.</p>
    <a class="sk more" href="services.html">Anviṣyatām</a></div>
  </article>
  <article class="sl s4" aria-roledescription="slide">
-  <img class="art" src="meditation-line.png" alt="">
   <div class="tx"><div class="kick">04 / Holistic Healing</div>
    <h1>Return to<br>your calm</h1>
    <p>Meditation, breath and quiet reflection—space to slow down, align and come back to your centre.</p>
