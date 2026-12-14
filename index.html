@@ -229,6 +229,26 @@ footer .inf svg path{stroke-width:1.6}
 @media(min-width:821px) and (max-width:990px){.guide,.R .guide{padding-left:6.4vw!important;padding-right:6.4vw!important;grid-template-columns:1fr 340px!important;gap:clamp(28px,5vw,56px)!important}.guide>div:first-child,.R .guide>div:first-child{order:2}.guide>div:last-child,.R .guide>div:last-child{order:1}.guide .arch2,.R .guide .arch2{max-width:340px!important;width:340px;aspect-ratio:622/1059!important;justify-self:end;box-sizing:border-box}}</style>
 <style>/* update 38b: rounded bottom corners like the Empress */.guide .arch2,.R .guide .arch2{border-radius:999px 999px 26px 26px!important}.guide .arch2 img,.R .guide .arch2 img{border-radius:999px 999px 19px 19px!important}</style>
 <style>.guide .gx{margin:12px 0 0;font-size:14.5px;line-height:1.6;opacity:.9}.guide ul+.gx{margin:2px 0 14px}</style>
+<style>/* update 39: laptop view follows the prototype: arch left (Empress proportions), text right, short list */
+@media(min-width:991px){.R .guide .x,.R .guide .gx{display:none!important}.R .guide{grid-template-columns:minmax(150px,190px) 1fr!important;gap:22px!important;align-items:start!important;justify-items:stretch!important}.R .guide .arch2{width:100%!important;max-width:190px!important;aspect-ratio:622/1059!important;justify-self:start!important;box-sizing:border-box}.R .guide>div:last-child{order:2}.R .guide>div:first-child{order:1}.R .guide li,.R .guide p{font-size:14px}.path .arch{max-width:340px}}
+@media(max-width:820px){.R .guide .arch2{width:min(100%,340px)!important;max-width:340px!important;aspect-ratio:622/1059!important;box-sizing:border-box}}</style>
+<style>/* update 40: laptop grid: column 1 = 2 equal rows, column 2 = 4 equal rows, footer full width */
+@media(min-width:1300px){
+.pg{--rh:clamp(370px,26vw,430px);grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);grid-template-rows:repeat(48,calc(var(--rh)/10));background:linear-gradient(90deg,var(--cream) 65.5%,#e0d6ee 65.5%)}
+.L,.L main,.R{display:contents}
+.hero{grid-column:1;grid-row:1/25;height:auto!important;min-height:0!important}
+.offstrip{display:none!important;grid-column:1;grid-row:11/12;align-items:center;justify-content:center;gap:16px;background:#f4eefa;border-top:1px solid #e3d9bd;border-bottom:1px solid #e3d9bd;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--plum);flex-wrap:wrap}.offstrip span{color:#b8923a}.offstrip i{color:#b8923a;font-style:normal}.offstrip b{font-weight:500}.path{grid-column:1;grid-row:25/49;padding-top:30px!important;padding-bottom:30px!important;align-items:center}
+.path{grid-template-columns:auto minmax(0,1fr)!important;gap:clamp(28px,3.4vw,60px)!important;justify-content:center}.path .arch{width:auto!important;max-width:none!important;height:calc(var(--rh)*2.4 - 190px);aspect-ratio:622/1059!important}.path .arch img{height:100%!important;width:100%!important;display:block}
+.R .guide{grid-column:2;grid-row:1/11}.R .finder{grid-column:2;grid-row:11/21}.R .sanct{grid-column:2;grid-row:21/31}.R .three{grid-column:2;grid-row:31/41}
+.R .band{margin:10px 12px 0 12px;border:1px solid #e3d9f0;border-radius:18px;box-shadow:0 6px 18px rgba(80,50,120,.08);background:#f3eefa;overflow:hidden;box-sizing:border-box;min-height:0;padding-top:18px!important;padding-bottom:14px!important}
+.R .guide{grid-template-columns:minmax(120px,150px) 1fr!important;gap:18px!important;align-items:center!important}
+.R .guide .arch2{max-width:150px!important}.R .guide h2{font-size:21px;margin:4px 0}.R .guide li{font-size:13.5px;padding:2px 0 2px 16px}.R .guide ul{margin:6px 0 8px}
+.R .finder h2,.R .sanct h2,.R .three h2{font-size:21px;margin:2px 0 8px}
+.R .finder .opts{gap:6px}.R .finder a.o{padding:7px 16px;border-radius:11px}.R .finder a.o b{font-size:16px}.R .finder .kick{margin:0}.R .finder h2{margin:2px 0 8px!important}.R .sanct,.R .three{display:flex;flex-direction:column;justify-content:center}
+.R footer{grid-column:2;grid-row:41/49;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;box-sizing:border-box;margin:10px 12px 12px;border-radius:18px;border:1px solid #e3d9f0;box-shadow:0 6px 18px rgba(80,50,120,.08);background:#f3eefa}
+}</style>
+<style>.offstrip{display:none}</style>
+<style>/* update 41: candle arch edges match the Empress */.guide .arch2,.R .guide .arch2{padding:0!important;border:0!important;box-shadow:0 0 0 1.5px var(--gold)!important;border-radius:999px 999px 22px 22px!important;overflow:hidden!important}.guide .arch2 img,.R .guide .arch2 img{border:0!important;border-radius:0!important;object-fit:cover}</style>
 </head>
 <body>
 <div class="pgw">
@@ -271,6 +291,7 @@ footer .inf svg path{stroke-width:1.6}
  </div>
 </section>
 
+<div class="offstrip"><span>Sacred offerings</span><b>Tarot Reading</b><i>&#10022;</i><b>Energy Check</b><i>&#10022;</i><b>Holistic Healing</b><i>&#10022;</i><b>Crystal Guidance</b></div>
 <section class="path">
  <div class="arch"><img src="home-arch.jpg?v=37" alt="The Empress tarot card"></div>
  <div>
@@ -289,9 +310,9 @@ footer .inf svg path{stroke-width:1.6}
   <div class="kick">Client guidelines</div>
   <h2>A Sacred Approach to Your Session</h2>
   <p style="margin:0">A mindful preparation for your time with us.</p>
-  <p class="gx">Your session is a quiet, unhurried space meant for you alone. A little preparation helps you receive the most from it.</p>
-  <ul><li>Gentle contemplative practices</li><li>Respecting space and silence</li><li>Grounding before your session</li><li>Integration after your reading</li><li>Booking at least 24 hours ahead, and joining on time</li><li>Keeping your main questions ready</li><li>A quiet, private place for your session</li><li>Audio recording only with your permission</li></ul>
-  <p class="gx">Please read the full guidelines before you book. They explain payment, timing and what to expect.</p>
+  <p class="gx x">Your session is a quiet, unhurried space meant for you alone. A little preparation helps you receive the most from it.</p>
+  <ul><li>Gentle contemplative practices</li><li>Respecting space and silence</li><li>Grounding before your session</li><li>Integration after your reading</li><li class="x">Booking at least 24 hours ahead, and joining on time</li><li class="x">Keeping your main questions ready</li><li class="x">A quiet, private place for your session</li><li class="x">Audio recording only with your permission</li></ul>
+  <p class="gx x">Please read the full guidelines before you book. They explain payment, timing and what to expect.</p>
   <a class="sk more" href="guidelines.html">Anviṣyatām</a>
  </div>
 </section>
