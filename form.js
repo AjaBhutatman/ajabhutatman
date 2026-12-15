@@ -193,7 +193,7 @@ let SLOTT=0,SLOTP=null;
 const loadSlots=()=>{if(SLOTP)return SLOTP;SLOTP=(async()=>{try{const r=await fetch(AJ.API+'?action=slots&_='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'slots');SLOTS=j.slots;OLDAPI=!(j.v>=2);SLOTT=Date.now()}finally{SLOTP=null}})();return SLOTP};
 const freshSlots=()=>SLOTS&&Date.now()-SLOTT<45000?Promise.resolve():loadSlots();
 loadSlots().catch(()=>{});
-const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
+const buildSel=()=>{SEL=selectedIds().map(id=>SEL.find(s=>s.id===id)||{id,altD:'',altT:'',mode:svcOf(id).modes[0],dur:svcOf(id).durations[0],date:'',time:'',place:''})};
 const datesFor=s=>Object.keys((SLOTS&&SLOTS[s.mode+'-'+s.dur])||{}).filter(d=>SLOTS[s.mode+'-'+s.dur][d].length).sort();
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const calHtml=(s,i,ds)=>{if(!s.vm||!/^\d{4}-\d{2}$/.test(s.vm))s.vm=(s.date||ds[0]).slice(0,7);
@@ -220,10 +220,10 @@ const askTerms=(yes,no)=>{const d=$('tc');d.returnValue='';d.onclose=()=>d.retur
 $('tcYes').onclick=()=>$('tc').close('yes');$('tcNo').onclick=()=>$('tc').close('no');
 $('cards').addEventListener('change',e=>{const c=e.target.closest('.scard');if(!c)return;const i=+c.dataset.i,s=SEL[i];
 if(e.target.type==='radio'){const m=e.target.value;if(m===s.mode)return;
-const apply=()=>{s.mode=m;s.date='';s.time='';renderAll()};
+const apply=()=>{s.mode=m;s.date='';s.time='';s.altD='';s.altT='';renderAll()};
 if(m==='Offline'&&!OFFLINE_OK){askTerms(apply,()=>renderAll())}else apply();return}
 if(e.target.dataset.f==='ptype'){s.ptype=e.target.value;if(s.ptype!=='Other')s.pother='';renderAll();return}
-if(e.target.dataset.f==='dur'){s.dur=+e.target.value;s.date='';s.time='';renderAll()}
+if(e.target.dataset.f==='dur'){s.dur=+e.target.value;s.date='';s.time='';s.altD='';s.altT='';renderAll()}
 if(e.target.dataset.f==='date'){s.date=e.target.value;s.time='';renderTimes(i)}});
 const compose=s=>{s.place=[(s.ptype==='Other'?s.pother:s.ptype)||'',s.paddr||'',s.pcity||''].map(x=>String(x).trim()).filter(Boolean).join(', ')};
 $('cards').addEventListener('input',e=>{const k=e.target.dataset.f;if(['pcity','pother','paddr'].includes(k)){const s=SEL[+e.target.closest('.scard').dataset.i];s[k]=e.target.value;compose(s)}});
@@ -249,11 +249,12 @@ const showReview=()=>{$('sum').innerHTML=SEL.map(s=>'<div><b>'+svcOf(s.id).name+
 $('offnote').hidden=!SEL.some(s=>s.mode==='Offline');buildAlt();showPrice();go(4)};
 const showPrice=async()=>{const bx=$('pricebox');bx.hidden=true;try{const items=SEL.map(s=>svcOf(s.id).name+'|'+s.mode+'|'+s.dur).join(';');const r=await fetch(AJ.API+'?action=quote&items='+encodeURIComponent(items)+'&_='+Date.now());const j=await r.json();if(!j.ok||!j.quote)return;const q=j.quote;
 bx.innerHTML='<b>Price</b>'+q.lines.map(l=>'<div>'+esc(l.service)+' ('+l.duration+' min): '+esc(l.text)+'</div>').join('')+'<div style="border-top:1px solid rgba(94,42,77,.25);margin-top:6px;padding-top:6px"><b>Total: '+esc(q.totalText)+'</b></div>';bx.hidden=false}catch(x){}};
-const buildAlt=()=>{const bx=$('altbox');if(SEL.length!==1||!SLOTS){bx.hidden=true;bx.innerHTML='';return}const s=SEL[0],ds=datesFor(s);if(!ds.length){bx.hidden=true;return}
-const keep=bx.dataset.d||'';bx.hidden=false;bx.innerHTML='<h3>Alternative time (optional)</h3><p class="info">Many people may ask for the same time. If your first choice is taken, we can use this one.</p><label>Alternative date<select id="altD"><option value="">No alternative</option>'+ds.map(d=>'<option value="'+d+'"'+(d===keep?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></label><label id="altTL" hidden>Alternative time (IST)<select id="altT"></select></label>';
-const fill=()=>{const d=$('altD').value;bx.dataset.d=d;$('altTL').hidden=!d;if(!d){return}const l=((SLOTS[s.mode+'-'+s.dur]||{})[d]||[]).filter(t=>!(d===s.date&&clash({...s,date:d,time:t},s)));$('altT').innerHTML='<option value="">Select time</option>'+l.map(t=>'<option value="'+t+'">'+fmtTime(t)+'</option>').join('')};
-$('altD').onchange=fill;fill()};
-const getAlt=()=>{if(SEL.length!==1)return null;const d=$('altD')&&$('altD').value,t=$('altT')&&$('altT').value;return d&&t?{date:d,start:t}:null};
+const buildAlt=()=>{const bx=$('altbox');if(!SLOTS){bx.hidden=true;bx.innerHTML='';return}bx.hidden=false;
+bx.innerHTML='<h3>Alternative time *</h3><p class="info">Please choose an alternative date and time for each offering, in case your first choice is not available.</p>'+SEL.map((s,i)=>{const ds=datesFor(s);return '<div class="scard"><b>'+svcOf(s.id).name+'</b><label>Alternative date *<select data-ad="'+i+'"><option value="">Select date</option>'+ds.map(d=>'<option value="'+d+'"'+(d===s.altD?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></label><label'+(s.altD?'':' hidden')+'>Alternative time (IST) *<select data-at="'+i+'"></select></label></div>'}).join('');
+const fillT=i=>{const s=SEL[i],sel=bx.querySelector('[data-at="'+i+'"]');if(!sel)return;const d=s.altD;if(!d)return;const l=((SLOTS[s.mode+'-'+s.dur]||{})[d]||[]).filter(t=>!(d===s.date&&clash({...s,date:d,time:t},s)));sel.innerHTML='<option value="">Select time</option>'+l.map(t=>'<option value="'+t+'"'+(t===s.altT?' selected':'')+'>'+fmtTime(t)+'</option>').join('')};
+SEL.forEach((s,i)=>fillT(i));
+bx.onchange=e=>{const t=e.target;if(t.dataset.ad!==undefined){const i=+t.dataset.ad;SEL[i].altD=t.value;SEL[i].altT='';t.closest('.scard').querySelector('label:last-child').hidden=!t.value;fillT(i)}else if(t.dataset.at!==undefined){SEL[+t.dataset.at].altT=t.value}}};
+const checkAlt=()=>{for(const s of SEL){if(!s.altD||!s.altT){$('err').textContent='Please choose an alternative date and time for '+svcOf(s.id).name+'.';return false}}return true};
 $('next1').onclick=()=>{if(!selectedIds().length){$('err').textContent='Please choose at least one offering.';return}$('err').textContent='';go(2)};
 $('back2').onclick=()=>go(1);
 $('next2').onclick=async()=>{if(!validateDetails())return;const b=$('next2');b.disabled=true;const t=b.textContent;b.textContent='Checking\u2026';const ok=await cityExists();b.disabled=false;b.textContent=t;if(!ok){$('err').textContent='We could not find this city. Please check the spelling, or choose the nearest larger city.';const ci=f.querySelector('input[name="City"]');if(ci)ci.focus();return}enterStep3()};
@@ -265,15 +266,15 @@ f.onsubmit=async e=>{e.preventDefault();if(step!==4||SENDING)return;
 if(!$('ok').checked){$('err').textContent='Please tick the agreement box.';return}
 if(!$('ok2').checked){$('err').textContent='Please tick the permission box to download the guidelines PDF.';return}
 if(!validateDetails()||!validateSlots())return;
-if($('altD')&&$('altD').value&&!$('altT').value){$('err').textContent='Please choose a time for your alternative date, or select No alternative.';return}
+if(!checkAlt())return;
 calc();const q=n=>f.elements[n].value.trim(),r=rule(),n=$('phone').value;
 const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),theirPhone:forWho()==='Someone else'?$('theirPhone').value.trim():'',theirEmail:forWho()==='Someone else'?$('theirEmail').value.trim():'',relationship:forWho()==='Someone else'?($('rel').value==='Other'?$('relOther').value.trim():$('rel').value):'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
 signs:SGOUT||[],country:val('Country'),state:val('State'),city:val('City'),area:q('Area'),questionArea:selectedIds().includes('tarot')?val('Question area'):'',
 cityCheck:f.querySelector('input[name="City"]')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([val('City'),val('State'),val('Country')].join(', ')):'',
-alt:getAlt(),pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,place:s.mode==='Offline'?s.place.trim():''}))};
+pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,altDate:s.altD,altStart:s.altT,place:s.mode==='Offline'?s.place.trim():''}))};
 SENDING=true;const btn=$('send');btn.disabled=true;btn.textContent='Sending…';$('err').textContent='';
 try{const res=await fetch(AJ.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const j=await res.json();
-if(j.ok){location.href='pay.html?id='+encodeURIComponent(j.id)+'&pdf=1';return}
+if(j.ok){location.href='pay.html?id='+encodeURIComponent(j.id)+(j.visit>1?'':'&pdf=1');return}
 if(j.error==='alt_taken'){$('err').textContent=j.message;SLOTS=null;try{await loadSlots()}catch(x){}buildAlt()}
 else if(j.error==='slot_taken'){SLOTS=null;$('err').textContent='';try{await loadSlots()}catch(x){}
 const bad=(j.taken||[]);SEL.forEach((s,i)=>{if(bad.includes(i)){s.date='';s.time=''}});renderAll();go(3);
