@@ -246,7 +246,14 @@ $('err').textContent='';return true};
 
 /* step 4: review and send */
 const showReview=()=>{$('sum').innerHTML=SEL.map(s=>'<div><b>'+svcOf(s.id).name+'</b> · '+modeLabel(s.mode)+'<br>'+fmtDate(s.date)+', '+fmtTime(s.time)+' IST · '+s.dur+' minutes</div>').join('');
-$('offnote').hidden=!SEL.some(s=>s.mode==='Offline');go(4)};
+$('offnote').hidden=!SEL.some(s=>s.mode==='Offline');buildAlt();showPrice();go(4)};
+const showPrice=async()=>{const bx=$('pricebox');bx.hidden=true;try{const items=SEL.map(s=>svcOf(s.id).name+'|'+s.mode+'|'+s.dur).join(';');const r=await fetch(AJ.API+'?action=quote&items='+encodeURIComponent(items)+'&_='+Date.now());const j=await r.json();if(!j.ok||!j.quote)return;const q=j.quote;
+bx.innerHTML='<b>Price</b>'+q.lines.map(l=>'<div>'+esc(l.service)+' ('+l.duration+' min): '+esc(l.text)+'</div>').join('')+'<div style="border-top:1px solid rgba(94,42,77,.25);margin-top:6px;padding-top:6px"><b>Total: '+esc(q.totalText)+'</b></div>';bx.hidden=false}catch(x){}};
+const buildAlt=()=>{const bx=$('altbox');if(SEL.length!==1||!SLOTS){bx.hidden=true;bx.innerHTML='';return}const s=SEL[0],ds=datesFor(s);if(!ds.length){bx.hidden=true;return}
+const keep=bx.dataset.d||'';bx.hidden=false;bx.innerHTML='<h3>Alternative time (optional)</h3><p class="info">Many people may ask for the same time. If your first choice is taken, we can use this one.</p><label>Alternative date<select id="altD"><option value="">No alternative</option>'+ds.map(d=>'<option value="'+d+'"'+(d===keep?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></label><label id="altTL" hidden>Alternative time (IST)<select id="altT"></select></label>';
+const fill=()=>{const d=$('altD').value;bx.dataset.d=d;$('altTL').hidden=!d;if(!d){return}const l=((SLOTS[s.mode+'-'+s.dur]||{})[d]||[]).filter(t=>!(d===s.date&&clash({...s,date:d,time:t},s)));$('altT').innerHTML='<option value="">Select time</option>'+l.map(t=>'<option value="'+t+'">'+fmtTime(t)+'</option>').join('')};
+$('altD').onchange=fill;fill()};
+const getAlt=()=>{if(SEL.length!==1)return null;const d=$('altD')&&$('altD').value,t=$('altT')&&$('altT').value;return d&&t?{date:d,start:t}:null};
 $('next1').onclick=()=>{if(!selectedIds().length){$('err').textContent='Please choose at least one offering.';return}$('err').textContent='';go(2)};
 $('back2').onclick=()=>go(1);
 $('next2').onclick=async()=>{if(!validateDetails())return;const b=$('next2');b.disabled=true;const t=b.textContent;b.textContent='Checking\u2026';const ok=await cityExists();b.disabled=false;b.textContent=t;if(!ok){$('err').textContent='We could not find this city. Please check the spelling, or choose the nearest larger city.';const ci=f.querySelector('input[name="City"]');if(ci)ci.focus();return}enterStep3()};
@@ -258,15 +265,17 @@ f.onsubmit=async e=>{e.preventDefault();if(step!==4||SENDING)return;
 if(!$('ok').checked){$('err').textContent='Please tick the agreement box.';return}
 if(!$('ok2').checked){$('err').textContent='Please tick the permission box to download the guidelines PDF.';return}
 if(!validateDetails()||!validateSlots())return;
+if($('altD')&&$('altD').value&&!$('altT').value){$('err').textContent='Please choose a time for your alternative date, or select No alternative.';return}
 calc();const q=n=>f.elements[n].value.trim(),r=rule(),n=$('phone').value;
 const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),theirPhone:forWho()==='Someone else'?$('theirPhone').value.trim():'',theirEmail:forWho()==='Someone else'?$('theirEmail').value.trim():'',relationship:forWho()==='Someone else'?($('rel').value==='Other'?$('relOther').value.trim():$('rel').value):'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
 signs:SGOUT||[],country:val('Country'),state:val('State'),city:val('City'),area:q('Area'),questionArea:selectedIds().includes('tarot')?val('Question area'):'',
 cityCheck:f.querySelector('input[name="City"]')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([val('City'),val('State'),val('Country')].join(', ')):'',
-pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,place:s.mode==='Offline'?s.place.trim():''}))};
+alt:getAlt(),pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,place:s.mode==='Offline'?s.place.trim():''}))};
 SENDING=true;const btn=$('send');btn.disabled=true;btn.textContent='Sending…';$('err').textContent='';
 try{const res=await fetch(AJ.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});const j=await res.json();
 if(j.ok){location.href='pay.html?id='+encodeURIComponent(j.id)+'&pdf=1';return}
-if(j.error==='slot_taken'){SLOTS=null;$('err').textContent='';try{await loadSlots()}catch(x){}
+if(j.error==='alt_taken'){$('err').textContent=j.message;SLOTS=null;try{await loadSlots()}catch(x){}buildAlt()}
+else if(j.error==='slot_taken'){SLOTS=null;$('err').textContent='';try{await loadSlots()}catch(x){}
 const bad=(j.taken||[]);SEL.forEach((s,i)=>{if(bad.includes(i)){s.date='';s.time=''}});renderAll();go(3);
 $('err').textContent='Sorry, a time you chose was just taken by someone else. Please choose another time.';}
 else $('err').innerHTML=(j.message?String(j.message).replace(/</g,'&lt;'):'We could not send your booking. Please try again, or '+REACH+'.')}
