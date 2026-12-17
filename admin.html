@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Aja Bhūtātman</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8e0f6;--lav:#e4daf7;--lav2:#f1ecfb;--deep:#7d3c75;--btn:#9c5a8f;--ink:#43394f;--line:#d9cdf5;--gold:#b27aa6;--red:#a8434f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Jost,sans-serif}
+.wrap{max-width:720px;margin:0 auto;min-height:100vh;background:var(--lav2)}
+header{background:#d9cdf5;color:#5a2a58;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font:600 19px 'Cormorant Garamond',serif;margin:0;color:#5a2a58}
+header h1 span{font-size:15px;display:block;margin-top:-4px}header button{white-space:nowrap;background:#fff;border:1px solid #b27aa6;color:#7d3c75;border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;margin-left:6px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:55px;z-index:4}
+.tabs button{flex:1;border:0;background:none;padding:12px 2px;font:inherit;font-size:13.5px;color:var(--ink);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--deep);font-weight:500;border-bottom-color:var(--btn);background:var(--lav2)}
+.tabs b{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--lav);color:var(--deep);font-size:12px;font-weight:500}
+.card{background:#fff;margin:12px;border-radius:14px;padding:14px;border:1px solid var(--line);box-shadow:0 1px 6px #9c5a8f22}
+.who{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.who b{font:600 19px 'Cormorant Garamond',serif;color:var(--deep)}
+.sm{color:#7d6f90;font-size:13px}
+.sm a{color:var(--deep)}
+.s{border-top:1px solid var(--lav);margin-top:10px;padding-top:10px}
+.chip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;background:var(--lav);color:var(--deep);white-space:nowrap}
+.chip.Requested{background:#fff1b8;color:#6b5510}.chip.Accepted{background:#ffe3c2;color:#7a4a10}.chip.PaymentSubmitted{background:#cfe3f6;color:#1f4e79}.chip.Confirmed{background:#c9ead2;color:#1d5c33}.chip.Rejected,.chip.TimeTaken{background:#f6c9c9;color:#7a2a2a}.chip.Expired,.chip.Cancelled{background:#e3e0e8;color:#555}
+.chip.pend{background:#ffd9a8;color:#7a4a10;margin-left:4px}
+.row-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.b{border:0;border-radius:10px;padding:9px 16px;font:500 14px Jost,sans-serif;background:var(--btn);color:#fff;cursor:pointer}
+.b.no{background:#fff;color:var(--red);border:1px solid var(--red)}
+.b.ghost{background:#fff;color:var(--deep);border:1px solid var(--btn)}
+.b.send{display:block;width:100%;margin-top:12px;padding:12px;background:var(--gold);font-size:15px}
+.b[disabled]{opacity:.5}
+input.z{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--lav2)}
+.login{padding:48px 24px;text-align:center}
+.login h2{font:600 26px 'Cormorant Garamond',serif;color:var(--deep);margin:0 0 4px}
+.login input{width:100%;max-width:260px;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:20px;text-align:center;letter-spacing:6px;background:#fff;margin:14px 0}
+.msg{margin:12px;padding:10px 12px;border-radius:10px;background:var(--lav);color:var(--deep);font-size:14px}
+.empty{text-align:center;color:#7d6f90;padding:36px 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Aja Bhūtātman <span style="font-weight:400;opacity:.85">Bookings</span></h1><span id="hb" hidden><button id="rf">Refresh</button><button id="lk">Lock</button></span></header>
+<div id="app"></div>
+</div>
+<script src="config.js"></script>
+<script src="admin.js?v=48"></script>
+</body>
+</html>
