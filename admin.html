@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookings · Aja Bhūtātman</title>
+<title>Aja Bookings</title>
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#d9cdf5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aja Bookings">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e8e0f6;--lav:#e4daf7;--lav2:#f1ecfb;--deep:#7d3c75;--btn:#9c5a8f;--ink:#43394f;--line:#d9cdf5;--gold:#b27aa6;--red:#a8434f}
@@ -47,6 +55,7 @@ input.z{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);bord
 <div id="app"></div>
 </div>
 <script src="config.js"></script>
-<script src="admin.js?v=48"></script>
+<script src="admin.js?v=49"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw-admin.js").catch(function(){})</script>
 </body>
 </html>
