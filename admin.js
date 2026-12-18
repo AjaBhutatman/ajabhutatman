@@ -40,7 +40,7 @@ function sess(c,r){
  const now=DATA.now;let h='<div class="s"><b>'+esc(r.service)+'</b> · '+esc(r.mode)+' '+r.duration+' min <span class="chip '+sk(r.status)+'">'+esc(r.status)+'</span>'+(r.pending?'<span class="chip pend">email not sent</span>':'')+'<br>'+esc(fd(r.date))+', '+esc(ft(r.start));
  if(r.place)h+='<br><span class="sm">'+esc(r.place)+'</span>';
  if(r.alt&&(r.status==='Requested'||r.status==='Accepted'))h+='<br><span class="sm">Alternative: '+esc(fd(r.alt.date))+', '+esc(ft(r.alt.start))+'</span>';
- if(r.hold)h+='<br><span class="sm">Payment due by '+new Date(r.hold).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST</span>';
+ if(r.hold&&!r.pending)h+='<br><span class="sm">Payment due by '+new Date(r.hold).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST</span>';
  else if(r.status==='Accepted'&&r.pending)h+='<br><span class="sm">Slot kept. The 60 minutes start when you send the email.</span>';
  if(r.status==='Payment Submitted'||r.status==='Confirmed'){
   if(r.ref)h+='<br><span class="sm">Payment ref: <b>'+esc(r.ref)+'</b>'+(r.shot&&/^https?:/.test(r.shot)?' · <a href="'+esc(r.shot)+'" target="_blank" rel="noopener">View screenshot</a>':'')+'</span>';
