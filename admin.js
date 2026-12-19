@@ -1,7 +1,7 @@
 (function(){
 const AJ=window.AJA,$=id=>document.getElementById(id),app=$('app');
 let PIN='',DATA=null,TAB='new',BUSY=false,MSG='';
-try{PIN=localStorage.getItem('aja_pin')||''}catch(e){}
+try{localStorage.removeItem('aja_pin')}catch(e){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fd=(d)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return d||'';const dt=new Date(+m[1],+m[2]-1,+m[3]);return DAY[dt.getDay()]+' '+(+m[3])+' '+MON[+m[2]-1]};
@@ -10,28 +10,39 @@ const sk=s=>s.replace(/ /g,'');
 async function call(o){const r=await fetch(AJ.API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pin:PIN},o))});return r.json()}
 function login(err){
  $('hb').hidden=true;
- app.innerHTML='<div class="login"><h2>Private page</h2><div class="sm">Enter your PIN</div><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••"><br><button class="b" id="go" style="min-width:200px;padding:13px">Open</button>'+(err?'<p class="sm" style="color:#a8434f">'+esc(err)+'</p>':'')+'</div>';
+ app.innerHTML='<div class="login"><h2>Private page</h2><div class="sm">Enter your PIN</div><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><br><button class="b" id="go" style="min-width:200px;padding:13px">Open</button>'+(err?'<p class="sm" style="color:#a8434f">'+esc(err)+'</p>':'')+'<p><a href="#" id="fg" class="sm">Forgot PIN?</a></p></div>';
  const go=async()=>{PIN=$('pin').value.trim();if(!PIN)return;$('go').disabled=true;await load(true)};
- $('go').onclick=go;$('pin').onkeydown=e=>{if(e.key==='Enter')go()};
+ $('go').onclick=go;$('pin').onkeydown=e=>{if(e.key==='Enter')go()};$('fg').onclick=e=>{e.preventDefault();forgot()};
 }
+async function forgot(note){
+ app.innerHTML='<div class="login"><h2>Forgot PIN</h2><div class="sm">We will email a 6-digit code to your own email.</div><p><button class="b" id="sc" style="min-width:200px;padding:13px">Send me a code</button></p><p class="sm" id="fm">'+esc(note||'')+'</p><p><a href="#" id="bk" class="sm">Back</a></p></div>';
+ $('bk').onclick=e=>{e.preventDefault();login()};
+ $('sc').onclick=async()=>{$('sc').disabled=true;$('fm').textContent='Sending…';let j;try{j=await call({action:'adminForgot'})}catch(e){j={ok:false,message:'Could not reach the server. Please try again.'}}
+  if(!j.ok){$('fm').textContent=j.message;$('sc').disabled=false;return}
+  app.innerHTML='<div class="login"><h2>Enter the code</h2><div class="sm">'+esc(j.message)+'</div><input id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="Code"><input id="np" type="password" inputmode="numeric" placeholder="New PIN (4 to 8 digits)" style="letter-spacing:2px;font-size:16px"><br><button class="b" id="sv" style="min-width:200px;padding:13px">Save new PIN</button><p class="sm" id="fm2" style="color:#a8434f"></p><p><a href="#" id="bk2" class="sm">Back</a></p></div>';
+  $('bk2').onclick=e=>{e.preventDefault();login()};
+  $('sv').onclick=async()=>{const code=$('cd').value.trim(),np=$('np').value.trim();$('sv').disabled=true;let r;try{r=await call({action:'adminReset',code,newPin:np})}catch(e){r={ok:false,message:'Could not reach the server. Please try again.'}}
+   if(!r.ok){$('fm2').textContent=r.message;$('sv').disabled=false;return}
+   PIN=np;await load(true)};
+ }}
 async function load(fromLogin){
  try{
   const j=await call({action:'adminList'});
-  if(!j.ok){if(j.error==='pin'||j.error==='locked'){try{localStorage.removeItem('aja_pin')}catch(e){}PIN='';login(j.message);return}throw 0}
-  try{localStorage.setItem('aja_pin',PIN)}catch(e){}
-  DATA=j;draw();
+  if(!j.ok){if(j.error==='pin'||j.error==='locked'){PIN='';login(j.message);return}throw 0}
+    DATA=j;draw();
  }catch(e){if(DATA)return;app.innerHTML='<div class="empty">Could not load. Check your internet and press Refresh.</div>';$('hb').hidden=false}
 }
 const hasSt=(c,...s)=>c.rows.some(r=>s.indexOf(r.status)>=0);
-const inTab=(c,t)=>t==='all'||(t==='new'&&hasSt(c,'Requested'))||(t==='acc'&&hasSt(c,'Accepted'))||(t==='conf'&&hasSt(c,'Payment Submitted','Confirmed'));
+const inTab=(c,t)=>t==='all'||(t==='new'&&hasSt(c,'Requested'))||(t==='acc'&&hasSt(c,'Accepted'))||(t==='conf'&&hasSt(c,'Payment Submitted','Confirmed'))||(t==='exp'&&hasSt(c,'Expired'))||(t==='rej'&&hasSt(c,'Rejected','Cancelled','Time Taken'));
+const ONLY={exp:['Expired'],rej:['Rejected','Cancelled','Time Taken']};
 function draw(){
  $('hb').hidden=false;
  const cs=DATA.clients,cnt=t=>cs.filter(c=>inTab(c,t)).length;
- const tabs=[['new','New'],['acc','Accepted'],['conf','Confirmed'],['all','All']];
+ const tabs=[['new','New'],['acc','Accepted'],['conf','Confirmed'],['exp','Expired'],['rej','Rejected'],['all','All']];
  let h='<div class="tabs">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'">'+t[1]+(t[0]==='all'?'':' <b>'+cnt(t[0])+'</b>')+'</button>').join('')+'</div>';
  if(MSG)h+='<div class="msg">'+esc(MSG)+'</div>';
  const list=cs.filter(c=>inTab(c,TAB));
- h+=list.length?list.map(card).join(''):'<div class="empty">Nothing here right now.</div>';
+ h+=list.length?list.map(c=>card(c,TAB)).join(''):'<div class="empty">Nothing here right now.</div>';
  app.innerHTML=h;
  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;MSG='';draw();window.scrollTo(0,0)});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b));
@@ -54,14 +65,14 @@ function sess(c,r){
   if(r.mode==='Online')h+='<input class="z" id="z'+r.row+'" placeholder="Zoom link'+(DATA.zoomGeneral?' (blank = your general link)':'')+'" value="'+esc(r.zoom)+'" inputmode="url">';
   b=A('Confirmed','Confirm')+A('Cancelled','Cancel','no')}
  else if(r.status==='Confirmed'){if(r.mode==='Online'&&r.zoom)h+='<br><span class="sm">Zoom: '+esc(r.zoom)+'</span>';b=A('Cancelled','Cancel','no')}
- else if(r.status==='Rejected'||r.status==='Time Taken'){b=A('Requested','Reopen','ghost')}
+ else if(r.status==='Rejected'||r.status==='Time Taken'||r.status==='Expired'){const ms=x=>x?new Date(x.date+'T'+x.start+':00+05:30').getTime():0;if(r.status!=='Expired'||Math.max(ms(r),ms(r.alt))>DATA.now)b=A('Requested','Reopen','ghost')}
  return h+(b?'<div class="row-b">'+b+'</div>':'')+'</div>';
 }
-function card(c){
+function card(c,tab){
  const first=String(c.name).split(' ')[0],pend=c.rows.some(r=>r.pending);
  let h='<div class="card"><div class="who"><div><b>'+esc(c.name)+'</b>'+(c.repeat?' <span class="sm">· repeat client</span>':'')+(c.flag?' <span class="chip">'+esc(c.flag)+'</span>':'')+'</div></div>';
  h+='<div class="sm">'+(c.forWhom?'Session for '+esc(c.forWhom)+' · ':'')+(c.wa?'<a href="'+esc(c.wa)+'" target="_blank" rel="noopener">WhatsApp</a> · ':'')+esc(c.email)+' · '+esc(String(c.created).slice(0,10))+'</div>';
- h+=c.rows.map(r=>sess(c,r)).join('');
+ h+=c.rows.filter(r=>!ONLY[tab]||ONLY[tab].indexOf(r.status)>=0).map(r=>sess(c,r)).join('');
  if(pend)h+='<div class="s"><button class="b send" data-a="send" data-id="'+esc(c.id)+'">Send one email to '+esc(first)+'</button><div class="sm" style="margin-top:6px">Covers every session you have decided. Undecided ones are left out.</div></div>';
  return h+'</div>';
 }
@@ -76,7 +87,7 @@ async function act(btn){
  BUSY=false;await load();window.scrollTo(0,0);
 }
 $('rf').onclick=()=>{MSG='';load()};
-$('lk').onclick=()=>{try{localStorage.removeItem('aja_pin')}catch(e){}PIN='';DATA=null;login()};
+$('lk').onclick=()=>{PIN='';DATA=null;login()};
 setInterval(()=>{if(PIN&&DATA&&!BUSY&&document.visibilityState==='visible'&&!document.querySelector('input.z:focus'))load()},60000);
-if(PIN)load();else login();
+login();
 })();
