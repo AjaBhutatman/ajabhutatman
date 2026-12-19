@@ -46,6 +46,7 @@ function draw(){
  app.innerHTML=h;
  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;MSG='';draw();window.scrollTo(0,0)});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b));
+ app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const t=b.dataset.copy;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e2){}}b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>{b.textContent='Copy'},1800)});
 }
 function sess(c,r){
  const now=DATA.now;let h='<div class="s"><b>'+esc(r.service)+'</b> · '+esc(r.mode)+' '+r.duration+' min <span class="chip '+sk(r.status)+'">'+esc(r.status)+'</span>'+(r.pending?'<span class="chip pend">email not sent</span>':'')+'<br>'+esc(fd(r.date))+', '+esc(ft(r.start));
@@ -62,16 +63,17 @@ function sess(c,r){
  if(r.status==='Requested'){b=A('Accepted','Accept')+A('Rejected','Reject','no')+(r.alt?A('alt','Use alternative','ghost'):'')}
  else if(r.status==='Accepted'){b=A('Rejected','Reject','no')+(r.alt?A('alt','Use alternative','ghost'):'')}
  else if(r.status==='Payment Submitted'){
-  if(r.mode==='Online')h+='<input class="z" id="z'+r.row+'" placeholder="Zoom link'+(DATA.zoomGeneral?' (blank = your general link)':'')+'" value="'+esc(r.zoom)+'" inputmode="url">';
+  if(r.mname)h+=MN(r);if(r.mode==='Online')h+='<input class="z" id="z'+r.row+'" placeholder="Zoom link'+(DATA.zoomGeneral?' (blank = your general link)':'')+'" value="'+esc(r.zoom)+'" inputmode="url">';
   b=A('Confirmed','Confirm')+A('Cancelled','Cancel','no')}
- else if(r.status==='Confirmed'){if(r.mode==='Online'&&r.zoom)h+='<br><span class="sm">Zoom: '+esc(r.zoom)+'</span>';b=A('Cancelled','Cancel','no')}
+ else if(r.status==='Confirmed'){if(r.mname)h+=MN(r);if(r.mode==='Online'&&r.zoom)h+='<br><span class="sm">Zoom: '+esc(r.zoom)+'</span>';b=A('Cancelled','Cancel','no')}
  else if(r.status==='Rejected'||r.status==='Time Taken'||r.status==='Expired'){const ms=x=>x?new Date(x.date+'T'+x.start+':00+05:30').getTime():0;if(r.status!=='Expired'||Math.max(ms(r),ms(r.alt))>DATA.now)b=A('Requested','Reopen','ghost')}
  return h+(b?'<div class="row-b">'+b+'</div>':'')+'</div>';
 }
+const MN=r=>'<div class="mn sm">Zoom meeting name: <b>'+esc(r.mname)+'</b> <button class="b ghost cpy" data-copy="'+esc(r.mname)+'">Copy</button></div>';
 function card(c,tab){
  const first=String(c.name).split(' ')[0],pend=c.rows.some(r=>r.pending);
  let h='<div class="card"><div class="who"><div><b>'+esc(c.name)+'</b>'+(c.repeat?' <span class="sm">· repeat client</span>':'')+(c.flag?' <span class="chip">'+esc(c.flag)+'</span>':'')+'</div></div>';
- h+='<div class="sm">'+(c.forWhom?'Session for '+esc(c.forWhom)+' · ':'')+(c.wa?'<a href="'+esc(c.wa)+'" target="_blank" rel="noopener">WhatsApp</a> · ':'')+esc(c.email)+' · '+esc(String(c.created).slice(0,10))+'</div>';
+ h+='<div class="sm">'+(c.forWhom?'Session for '+esc(c.forWhom)+(c.theirPhone?' (<a href="'+esc(c.theirWa)+'" target="_blank" rel="noopener">'+esc(c.theirPhone)+'</a>'+(c.share?', gets details':', no copy')+')':'')+' · ':'')+(c.wa?'<a href="'+esc(c.wa)+'" target="_blank" rel="noopener">WhatsApp</a> · ':'')+esc(c.email)+' · '+esc(String(c.created).slice(0,10))+'</div>';
  h+=c.rows.filter(r=>!ONLY[tab]||ONLY[tab].indexOf(r.status)>=0).map(r=>sess(c,r)).join('');
  if(pend)h+='<div class="s"><button class="b send" data-a="send" data-id="'+esc(c.id)+'">Send one email to '+esc(first)+'</button><div class="sm" style="margin-top:6px">Covers every session you have decided. Undecided ones are left out.</div></div>';
  return h+'</div>';

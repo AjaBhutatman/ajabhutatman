@@ -168,9 +168,10 @@ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
 const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q='+encodeURIComponent(q),{signal:c.signal});clearTimeout(t);
 if(!r.ok)return true;const j=await r.json();return CITYOK[q]=Array.isArray(j)&&j.length>0}catch(x){return true}};
 const forWho=()=>(f.querySelector('input[name="forWhom"]:checked')||{}).value||'Myself';
-const syncWho=()=>{const o=forWho()==='Someone else';$('bkbox').hidden=!o;$('nmlab').textContent=o?'Their name *':'Name *';$('booker').required=o;$('rel').required=o;if(!o){$('booker').value='';$('rel').value=''}const ot=o&&$('rel').value==='Other';$('relOtherBox').hidden=!ot;$('relOther').required=ot;if(!ot)$('relOther').value=''};
+const shareWho=()=>{const x=f.querySelector('input[name="shareThem"]:checked');return x?x.value:'No'};
+const syncWho=()=>{const o=forWho()==='Someone else';$('bkbox').hidden=!o;$('nmlab').textContent=o?'Their name *':'Name *';$('booker').required=o;$('rel').required=o;$('theirPhone').required=o;const sh=o&&shareWho()==='Yes';$('theirMailBox').hidden=!sh;$('theirEmail').required=sh;if(!sh)$('theirEmail').value='';if(!o){$('booker').value='';$('rel').value='';$('theirPhone').value=''}const ot=o&&$('rel').value==='Other';$('relOtherBox').hidden=!ot;$('relOther').required=ot;if(!ot)$('relOther').value=''};
 $('rel').addEventListener('change',syncWho);
-f.querySelectorAll('input[name="forWhom"]').forEach(x=>x.addEventListener('change',syncWho));syncWho();
+f.querySelectorAll('input[name="forWhom"],input[name="shareThem"]').forEach(x=>x.addEventListener('change',syncWho));syncWho();
 const validateDetails=()=>{
 const missing=[...$('p2').querySelectorAll('[required]')].find(x=>!x.value.trim());
 if(missing){$('err').textContent='Please fill in all details.';($({dob:'dobD',tob:'tobH'}[missing.id]||missing.id)||missing).focus();return false}
@@ -185,6 +186,8 @@ if($('sState')&&$('sState').value===NL){const c=curC();if(c&&c[1].length&&!c[1].
 if(!/^[\p{L}\p{M} .'()-]{2,60}$/u.test(val('City'))){$('err').textContent='Please enter a valid city name (letters only).';return false}
 const r=rule(),n=$('phone').value;
 if(r?!(n.length>=r[2]&&n.length<=r[3]&&(r[1]!==91||/^[6-9]/.test(n))):!/^\+[1-9]\d{7,14}$/.test(n)){fail('phone',$('hint').textContent);return false}
+if(forWho()==='Someone else'){const tp=$('theirPhone').value.replace(/[\s().-]/g,'');if(!/^\+[1-9]\d{7,14}$/.test(tp)){$('err').textContent='Please enter their mobile number with country code, e.g. +91 98765 43210.';$('theirPhone').focus();return false}
+if(shareWho()==='Yes'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('theirEmail').value.trim())){$('err').textContent='Please enter their email address so they can receive the booking details.';$('theirEmail').focus();return false}}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim())){$('err').textContent='Please enter a valid email address.';$('email').focus();return false}
 $('err').textContent='';return true};
 
@@ -268,7 +271,7 @@ if(!$('ok2').checked){$('err').textContent='Please tick the permission box to do
 if(!validateDetails()||!validateSlots())return;
 if(!checkAlt())return;
 calc();const q=n=>f.elements[n].value.trim(),r=rule(),n=$('phone').value;
-const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),theirPhone:forWho()==='Someone else'?$('theirPhone').value.trim():'',theirEmail:forWho()==='Someone else'?$('theirEmail').value.trim():'',relationship:forWho()==='Someone else'?($('rel').value==='Other'?$('relOther').value.trim():$('rel').value):'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
+const payload={action:'create',website:q('website'),name:q('Name'),forWhom:forWho(),booker:forWho()==='Someone else'?$('booker').value.trim():q('Name'),theirPhone:forWho()==='Someone else'?$('theirPhone').value.replace(/[\s().-]/g,''):'',theirEmail:forWho()==='Someone else'&&shareWho()==='Yes'?$('theirEmail').value.trim():'',shareThem:forWho()==='Someone else'?shareWho():'',relationship:forWho()==='Someone else'?($('rel').value==='Other'?$('relOther').value.trim():$('rel').value):'',email:$('email').value.trim(),phone:r?'+'+r[1]+' '+n:n,dob:$('dob').value,tob:$('tob').value,pob:$('pob').value,
 signs:SGOUT||[],country:val('Country'),state:val('State'),city:val('City'),area:q('Area'),questionArea:selectedIds().includes('tarot')?val('Question area'):'',
 cityCheck:f.querySelector('input[name="City"]')?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([val('City'),val('State'),val('Country')].join(', ')):'',
 pdfPermission:true,offlineTermsAgreed:OFFLINE_OK,services:SEL.map(s=>({service:svcOf(s.id).name,mode:s.mode,duration:s.dur,date:s.date,start:s.time,altDate:s.altD,altStart:s.altT,place:s.mode==='Offline'?s.place.trim():''}))};
