@@ -21,3 +21,5 @@ Disallow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://ajabhutatman.github.io/ajabhutatman/sitemap.xml
