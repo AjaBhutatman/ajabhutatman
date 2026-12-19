@@ -210,7 +210,7 @@ ol.steps li.done::after{border-top:2px solid #b88f3c}
 /* brand (logo + name) at the top-left of every inner page */
 .top .brand{display:flex;align-items:center;gap:10px;padding:0 4px;margin-right:auto;font:600 24px 'Cormorant Garamond',serif;color:var(--deep);flex:0 0 auto}
 .top .brand:hover{background:none}
-.top .brand img{width:48px;height:48px;display:block}
+.top .brand img{width:78px;height:78px;display:block}
 @media(max-width:760px){.top .brand{flex:1 0 100%;margin:0 0 4px;justify-content:flex-start}}
 .top{align-items:center}
 
@@ -224,7 +224,7 @@ ol.steps li.done::after{border-top:2px solid #b88f3c}
 .whofor{border:0;padding:0;margin:0 0 16px}.whofor legend{font-weight:600;margin:0 0 8px;color:var(--deep);padding:0}.whofor .chk{display:inline-flex;margin:0 8px 8px 0;padding:8px 16px}.whofor .chk b{font-size:18px}
 
 /* update 49: sunday, taken and requested colours */
-.cald.on.sun{background:#ffe3c2;color:#8a5a14}.cald.on.sun:hover{background:#ffd49e}
+.cald.on.sun{background:#ffe3c2;color:#8a5a14}.cald.on.sun[aria-pressed=true],.cald.sun[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:0 0 0 3px #ffe3c2}.cald.on.sun:hover{background:#ffd49e}
 .cald.full{background:#f6c9c9;color:#a8434f;text-decoration:line-through;opacity:1}
 .cald[aria-pressed=true]{background:var(--deep);color:#fff}
 .times button.rq{background:#fff1b8;border-color:#e0c867;color:#6b5510}
