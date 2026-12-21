@@ -49,10 +49,9 @@ function draw(){
  app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const t=b.dataset.copy;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e2){}}b.textContent=ok?'Copied':'Copy failed';setTimeout(()=>{b.textContent='Copy'},1800)});
 }
 function sess(c,r){
- const now=DATA.now;const old=r.status==='Requested'&&r.alt&&new Date(r.date+'T'+r.start+':00+05:30').getTime()<now;let h='<div class="s"><b>'+esc(r.service)+'</b> · '+esc(r.mode)+' '+r.duration+' min <span class="chip '+sk(r.status)+'">'+esc(r.status)+'</span>'+(r.pending?'<span class="chip pend">email not sent</span>':'')+'<br>'+esc(fd(r.date))+', '+esc(ft(r.start));
+ const now=DATA.now;const old=r.status==='Requested'&&r.alt&&new Date(r.date+'T'+r.start+':00+05:30').getTime()<now;let h='<div class="s"><b>'+esc(r.service)+'</b> · '+esc(r.mode)+' '+r.duration+' min <span class="chip '+sk(r.status)+'">'+esc(r.status)+'</span>'+(r.pending?'<span class="chip pend">email not sent</span>':'')+'<br>'+(old?'<span class="sm"><s>'+esc(fd(r.date))+', '+esc(ft(r.start))+'</s> (first choice, passed)</span><br><b class="alt">'+esc(fd(r.alt.date))+', '+esc(ft(r.alt.start))+'</b> <span class="sm">(alternative time)</span>':esc(fd(r.date))+', '+esc(ft(r.start)));
  if(r.place)h+='<br><span class="sm">'+esc(r.place)+'</span>';
- if(old)h+='<br><span class="old">First choice has passed. Only the alternative is open.</span>';
- if(r.alt&&(r.status==='Requested'||r.status==='Accepted'))h+='<br><span class="sm">Alternative: '+esc(fd(r.alt.date))+', '+esc(ft(r.alt.start))+'</span>';
+ if(r.alt&&!old&&(r.status==='Requested'||r.status==='Accepted'))h+='<br><span class="sm">Alternative: '+esc(fd(r.alt.date))+', '+esc(ft(r.alt.start))+'</span>';
  if(r.hold&&!r.pending)h+='<br><span class="sm">Payment due by '+new Date(r.hold).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST</span>';
  else if(r.status==='Accepted'&&r.pending)h+='<br><span class="sm">Slot kept. The 60 minutes start when you send the email.</span>';
  if(r.status==='Payment Submitted'||r.status==='Confirmed'){
