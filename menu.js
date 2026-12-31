@@ -30,3 +30,47 @@ window.addEventListener('resize',function(){if(innerWidth>820&&d.classList.conta
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
+
+/* Small animations: menu grow, send progress, loading shimmer, magnetic book button, topic pill glide, card tilt. */
+(function(){
+var ACC='#B7A3D9';
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(calm)return;
+var css='.md{transform-origin:calc(100% - 45px) 40px;transform:scale(.05)!important;opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.3,1.25,.5,1),opacity .25s,visibility .4s!important}.md.on{transform:none!important;opacity:1;visibility:visible}'+
+'@media(max-width:860px){.gnav nav.on{animation:fxgrow .35s cubic-bezier(.3,1.25,.5,1);transform-origin:top right}}@keyframes fxgrow{from{transform:scale(.1);opacity:0}}'+
+'button.fxbusy{position:relative!important;overflow:hidden;opacity:1!important}button.fxbusy::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:92%;background:'+ACC+';animation:fxbar 20s cubic-bezier(.05,.7,.2,1) both}@keyframes fxbar{from{width:0}}'+
+'.fxshim{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%),linear-gradient('+ACC+'44,'+ACC+'44)!important;background-size:200% 100%,100% 100%!important;animation:fxshim 1.2s linear infinite}@keyframes fxshim{from{background-position:200% 0,0 0}to{background-position:-200% 0,0 0}}'+
+'.fxwait{border-radius:14px;padding:26px;margin:10px 0}'+
+'.fxmag{transition:translate .25s ease-out}'+
+'.fxpill{position:absolute;pointer-events:none;border-radius:999px;background:'+ACC+';opacity:.75;z-index:3;transition:all .42s cubic-bezier(.3,1.25,.5,1)}'+
+'.dc,.rc{transition-property:transform,opacity,filter,rotate;rotate:var(--fxr,0deg)}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+function start(){
+/* send button progress */
+function busy(b){b.classList.toggle('fxbusy',/^Sending/.test(b.textContent))}
+new MutationObserver(function(list){list.forEach(function(m){var n=m.target.nodeType===3?m.target.parentNode:m.target,b=n&&n.closest&&n.closest('button');if(b)busy(b)})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+
+/* shimmer while pictures load */
+function shim(img){if(img.complete||img.__fx)return;img.__fx=1;img.classList.add('fxshim');function off(){img.classList.remove('fxshim')}img.addEventListener('load',off);img.addEventListener('error',off)}
+[].forEach.call(document.images,shim);
+
+/* shimmer while the price loads */
+var pb=document.getElementById('pricebox');
+if(pb&&window.fetch){var real=window.fetch,wait=null;window.fetch=function(u){var p=real.apply(this,arguments);if(String(u).indexOf('action=quote')>-1){if(!wait){wait=document.createElement('div');wait.className='fxshim fxwait';wait.setAttribute('aria-label','Loading price')}pb.parentNode.insertBefore(wait,pb);var off=function(){if(wait.parentNode)wait.parentNode.removeChild(wait)};p.then(function(){setTimeout(off,150)},off)}return p}}
+
+/* book button leans towards the mouse */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){[].forEach.call(document.querySelectorAll('a[href^="book.html"]'),function(a){if(!/book/i.test(a.textContent)||a.closest('nav'))return;a.classList.add('fxmag');if(getComputedStyle(a).display==='inline')a.style.display='inline-block';
+a.addEventListener('mousemove',function(e){var r=a.getBoundingClientRect();a.style.translate=((e.clientX-r.left-r.width/2)*.18)+'px '+((e.clientY-r.top-r.height/2)*.3)+'px'});a.addEventListener('mouseleave',function(){a.style.translate=''})})}
+
+/* topic and card-count pill glide */
+[].forEach.call(document.querySelectorAll('#cards .chips'),function(g){g.style.position='relative';g.addEventListener('click',function(e){var to=e.target.closest('.chip'),from=g.querySelector('.chip.on');if(!to||!from||to===from)return;var pill=document.createElement('span');pill.className='fxpill';
+function at(c){pill.style.left=c.offsetLeft+'px';pill.style.top=c.offsetTop+'px';pill.style.width=c.offsetWidth+'px';pill.style.height=c.offsetHeight+'px'}
+at(from);g.appendChild(pill);pill.getBoundingClientRect();at(to);setTimeout(function(){pill.style.opacity=0},330);setTimeout(function(){pill.remove()},760)},true)});
+
+/* tarot card tilt */
+document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.dc,.rc');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--fxr',(((e.clientX-r.left)/r.width-.5)*14)+'deg')});
+document.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.closest('.dc,.rc');if(c)c.style.removeProperty('--fxr')});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
